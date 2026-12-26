@@ -1,12 +1,12 @@
 # Phase 1 — Environment preparation and validation
 
 **Captured:** 26 December 2026  
-**Status:** Infrastructure, DCR association/destination and AMA extension verified. First matching synthetic Syslog event retrieved in Advanced Hunting; intended workspace confirmation pending.  
+**Status:** Infrastructure, DCR association/destination and AMA extension verified. End-to-end synthetic Syslog test PIPELINE-001 passed with the intended workspace selected.  
 **Scope:** Personally owned lab; no production or employer infrastructure.
 
 ## Objective
 
-Prepare a hybrid Linux security monitoring environment for Microsoft Sentinel. Establish the VM identity and management connection, confirm the local Azure Monitor Agent (AMA) service, deploy the Log Analytics workspace and enable Sentinel. End-to-end telemetry is validated separately.
+Prepare a hybrid Linux security monitoring environment for Microsoft Sentinel. Establish the VM identity and management connection, confirm the local Azure Monitor Agent (AMA) service, deploy the Log Analytics workspace and enable Sentinel. End-to-end telemetry is validated below with a benign synthetic marker.
 
 ## Observed configuration
 
@@ -29,11 +29,11 @@ Prepare a hybrid Linux security monitoring environment for Microsoft Sentinel. E
 | Rsyslog forwarder configuration | Python 3.12.3; installer reported successful configuration and restart; TCP/UDP 514 listener warning noted |
 | AzureMonitorLinuxAgent extension | Succeeded; version 1.46.0; automatic upgrade enabled; status message Enable succeeded |
 | Syslog facilities and severity | Edit screen shows LOG_AUTH and LOG_AUTHPRIV set to LOG_INFO after adjustment; saved settings require confirmation |
-| Security telemetry ingestion | One matching PIPELINE-001 record retrieved from UbuntuVM in Advanced Hunting; selected workspace label differs from intended DCR destination |
+| Security telemetry ingestion | PIPELINE-001 passed; one matching record retrieved from UbuntuVM in Advanced Hunting with `sentinel-soc-lab` selected; full marker confirmed |
 
 ## Implementation and evidence
 
-The source screenshots below were selected from four evidence batches (18, 5, 7 and 7 uploads); redundant screens were omitted. Sensitive identifiers, account information, and device sign-in details were masked with opaque pixel-level redaction. The technical results and lab resource names remain visible. No generated or reconstructed evidence is used.
+The source screenshots below were selected from five evidence batches (18, 5, 7, 7 and 2 uploads); redundant screens were omitted. Sensitive identifiers, account information, and device sign-in details were masked with opaque pixel-level redaction. The technical results and lab resource names remain visible. No generated or reconstructed evidence is used.
 
 ### E01-01 — Resource group configuration
 
@@ -173,9 +173,25 @@ A harmless marker was generated via `logger -p authpriv.warning -t soc-lab 'SOC_
 
 The [observed KQL query](../queries/01a-pipeline-001-observed.kql) searched the last hour of the Syslog table for PIPELINE-001 and returned one row. The visible computer is UbuntuVM, facility is authpriv, and severity is warning. The query took 9.86 seconds; this is query runtime, not ingestion latency. The SyslogMessage cell and TimeGenerated are truncated in the screenshot, but the query predicate establishes that the returned record contains the marker.
 
-The Advanced Hunting header shows selected workspace `soc-log-analytics`, while the DCR destination is `sentinel-soc-lab` (E01-18). The matching cloud record is strong evidence of a working telemetry path, but its routing to the intended workspace must be verified directly before the test is marked fully passed. No exact ingestion latency or workspace equivalence is asserted.
+The Advanced Hunting header shows selected workspace `soc-log-analytics`, while the DCR destination is `sentinel-soc-lab` (E01-18). This first capture established a matching cloud record, with intended-workspace scope still pending at that point. E01-24 subsequently verifies that the marker is queryable with `sentinel-soc-lab` selected. No exact ingestion latency or equivalence between workspace names is asserted.
 
 ![Advanced Hunting PIPELINE-001 result](../evidence/phase-01/23-pipeline-001-advanced-hunting-result.webp)
+
+### E01-24 — PIPELINE-001 pass in intended workspace
+
+The repeated [observed KQL query](../queries/01a-pipeline-001-observed.kql) returns one item in Advanced Hunting with selected workspace `sentinel-soc-lab`, matching the intended DCR destination in E01-18. The expanded result shows:
+
+| Field | Observed value |
+| --- | --- |
+| TimeGenerated | 26 December 2026, 4:12:42 PM (display time zone not shown) |
+| Computer | UbuntuVM |
+| Facility | authpriv |
+| SeverityLevel | warning |
+| SyslogMessage | `SOC_LAB event=heartbeat test=PIPELINE-001` |
+
+The result establishes end-to-end retrieval of the local synthetic marker (E01-22) in the intended selected workspace. **PIPELINE-001: PASS.** The query runtime of 4.140 seconds is not ingestion latency; no ingestion timestamp is shown. The prior workspace-name discrepancy is resolved for this test, without asserting that the two workspace names identify the same resource. The duplicate collapsed result was omitted in favor of this expanded evidence.
+
+![PIPELINE-001 successful validation in the intended Sentinel workspace](../evidence/phase-01/24-pipeline-001-intended-workspace-pass.webp)
 
 ## Verification commands
 
@@ -203,7 +219,7 @@ These checks establish the endpoint OS and architecture, Arc status, and local A
 - The forwarder failed when invoked as `python`; use of `python3` remediated the execution issue (E01-14). The installer reports an opened listener and configuration changes; verify the lab remains isolated.
 - The VM activity log shows a failed `auditIfNotExists` policy action alongside successful DCR association and Arc extension operations; investigate separately if needed. No causal relationship is inferred.
 
-- The first Advanced Hunting query returned one match but its selected workspace label differs from the intended DCR destination; verify the exact workspace before asserting a completed intended-workspace pipeline.
+- The first Advanced Hunting query returned a match with a different selected workspace label. E01-24 confirms retrieval with the intended workspace selected and resolves this test-scope follow-up.
 
 See [the troubleshooting register](troubleshooting.md) for the follow-up.
 
@@ -212,7 +228,7 @@ See [the troubleshooting register](troubleshooting.md) for the follow-up.
 - AzureMonitorLinuxAgent extension provisioning is now verified (E01-21).
 - Record the lab budget/cost-control configuration as applicable, without personal billing details.
 - Reopen the saved DCR and confirm LOG_AUTH/LOG_AUTHPRIV at LOG_INFO; verify any other enabled facilities needed for the lab.
-- In Azure Monitor or Log Analytics, open the intended workspace `sentinel-soc-lab` and query PIPELINE-001 with the full message, event timestamp and workspace scope visible; if necessary generate a fresh marker with a new test ID.
+- PIPELINE-001 intended-workspace retrieval and full message are now verified (E01-24).
 - Recheck the connector status and record the final result in the [validation log](validation-log.md).
 
-The first matching cloud event is observed; intended-workspace verification remains pending. No analytics detections, alerts, investigations or automation are claimed as completed.
+End-to-end telemetry validation has passed for PIPELINE-001. Proceed to KQL baseline exploration and detection engineering while closing the remaining configuration and cost checks. No analytics detections, alerts, investigations or automation are claimed as completed.

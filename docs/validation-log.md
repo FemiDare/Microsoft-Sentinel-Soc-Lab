@@ -1,6 +1,6 @@
 # Validation log
 
-Record observed results only. Expected results are not claims of successful execution. Phase 1 infrastructure observations are recorded separately from pending end-to-end tests.
+Record observed results only. Expected results are not claims of successful execution. Phase 1 infrastructure observations are recorded separately from end-to-end tests.
 
 ## Phase 1 infrastructure checks
 
@@ -23,7 +23,7 @@ Record observed results only. Expected results are not claims of successful exec
 
 | Test | Expected result | Actual result | UTC timestamp | Evidence |
 | --- | --- | --- | --- | --- |
-| PIPELINE-001 | Marker ingested in Syslog in intended workspace | Partial pass: local marker generated; Advanced Hunting returned one record for UbuntuVM, authpriv, warning, in displayed workspace soc-log-analytics. Confirm intended workspace sentinel-soc-lab. | 2026-12-26; source displays 12:12:42 (timezone not shown); exact UTC ingestion time not observable | [E01-22](../evidence/phase-01/22-pipeline-001-local-event.webp), [E01-23](../evidence/phase-01/23-pipeline-001-advanced-hunting-result.webp) |
+| PIPELINE-001 | Marker ingested in Syslog in intended workspace | **PASS:** local marker generated; one matching record returned in Advanced Hunting with `sentinel-soc-lab` selected: UbuntuVM, authpriv, warning, `SOC_LAB event=heartbeat test=PIPELINE-001`. Prior scope discrepancy resolved for this test. | 2026-12-26; source displays 12:12:42; TimeGenerated displays 4:12:42 PM (display time zones not shown); UTC ingestion timestamp and latency not measured | [E01-22](../evidence/phase-01/22-pipeline-001-local-event.webp), [E01-23](../evidence/phase-01/23-pipeline-001-advanced-hunting-result.webp) (earlier scope), [E01-24](../evidence/phase-01/24-pipeline-001-intended-workspace-pass.webp) |
 | AUTH-NEG-001 | Three ingested failures; no detection for this test | Pending | — | E06 |
 | AUTH-POS-001 | At least five matching records; scheduled rule fires | Pending | — | E06–E07 |
 | PRIV-NEG-001 | Review event ingested, no grant alert | Pending | — | E09 |
