@@ -24,12 +24,13 @@ Prepare a hybrid Linux security monitoring environment for Microsoft Sentinel. E
 | Arc identity | System-assigned, filesystem key store selected after no TPM was detected |
 | Azure Monitor Agent | Local service enabled and running at capture; prior restart visible |
 | Microsoft Sentinel | Activated on the intended workspace |
-| DCR / Syslog connector | Not yet verified |
+| Syslog solution | Installed, version 3.2.3; Syslog via AMA initially disconnected |
+| DCR | `Ubuntu-VM-DCR`; validation passed with `UbuntuVM` selected and Linux Syslog as event type; deployment and actual association not verified |
 | Security telemetry ingestion | Not yet validated |
 
 ## Implementation and evidence
 
-The following source screenshots were selected from the new 18-image evidence batch; redundant screens were omitted. Sensitive identifiers, account information, and device sign-in details were masked with opaque pixel-level redaction. The technical results and lab resource names remain visible. No generated or reconstructed evidence is used.
+The source screenshots below were selected from two evidence batches (18 and 5 uploads); redundant screens were omitted. Sensitive identifiers, account information, and device sign-in details were masked with opaque pixel-level redaction. The technical results and lab resource names remain visible. No generated or reconstructed evidence is used.
 
 ### E01-01 — Resource group configuration
 
@@ -91,6 +92,26 @@ Resource Manager shows the expected Arc machine `UbuntuVM`, Log Analytics worksp
 
 ![Final resource inventory](../evidence/phase-01/10-resource-inventory.webp)
 
+### E01-11 — Installed Syslog solution and AMA connector
+
+The Syslog solution management page shows version 3.2.3 and the Syslog via AMA data connector among the solution's installed content. The connector shows Disconnected with no last-received data. This is an initial configuration baseline, not proof of a connector defect. The legacy connector is also listed as bundled content; it is not used by this lab.
+
+![Syslog solution and connector](../evidence/phase-01/11-syslog-solution-connector.webp)
+
+### E01-12 — Data Collection Rule configuration validation
+
+The DCR review screen reports Validation passed for `Ubuntu-VM-DCR` in `Microsoft-Sentinel-RG`. The selected resource is `ubuntuvm` (Azure Arc hybrid machine) and the selected event type is Linux Syslog. The Create button is still visible; this evidence does not prove successful deployment, active association, destination workspace, or the exact facility/severity selections.
+
+![DCR review and validation](../evidence/phase-01/12-dcr-review-validation.webp)
+
+### E01-13 — Forwarder script execution error
+
+The terminal shows that the Microsoft-provided `Forwarder_AMA_installer.py` file downloaded successfully (HTTP 200, 13,604 bytes), followed by `sudo: python: command not found`. The download and error are observed; script execution, remediation, and configuration changes are not established. The likely resolution is to check `python3 --version` and, only if the forwarder is required, execute `sudo python3 Forwarder_AMA_installer.py` after reviewing the official script. For local-only Linux Syslog, first verify the DCR and locally generated log ingestion. Do not open inbound Syslog access when external forwarding is not needed.
+
+![Forwarder Python command error](../evidence/phase-01/13-forwarder-python-command-error.webp)
+
+Reference: [Microsoft Learn — Configure the Linux Syslog daemon](https://learn.microsoft.com/en-us/azure/sentinel/forward-syslog-monitor-agent), [Ingest Syslog and CEF with AMA](https://learn.microsoft.com/en-us/azure/sentinel/connect-cef-syslog-ama).
+
 ## Verification commands
 
 The following commands are visible in the captured terminal evidence:
@@ -110,13 +131,15 @@ These checks establish the endpoint OS and architecture, Arc status, and local A
 - AMA reported an earlier failed service exit and succeeded after a scheduled restart; its long-term stability and the cause of the earlier exit are not established.
 - Sentinel's initial overview displayed an error and N/A event/alert counts before ingestion was validated.
 
+- The forwarder script download succeeded, but execution via `python` failed. Python 3 availability and any required remediation remain unverified.
+
 See [the troubleshooting register](troubleshooting.md) for the follow-up.
 
 ## Remaining evidence and next milestone
 
 - Verify the AzureMonitorLinuxAgent extension provisioning state on the Arc machine.
 - Record the lab budget/cost-control configuration as applicable, without personal billing details.
-- Inspect or create the dedicated Syslog DCR, verify the correct workspace destination, facilities, severity, and machine association.
+- Confirm successful deployment of the reviewed DCR, then verify the correct workspace destination, facilities, severity, and active machine association.
 - Validate the Syslog connector and a fresh, clearly labeled `PIPELINE-001` event in the `Syslog` table; then record the actual outcome in the [validation log](validation-log.md).
 
 Until these checks are complete, the SIEM collection pipeline remains unverified. No analytics detections, alerts, investigations or automation are claimed as completed.

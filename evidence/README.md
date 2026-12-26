@@ -4,7 +4,7 @@ Add your own sanitized evidence here after executing each step. Do not create fa
 
 ## Phase 1 — accepted evidence
 
-The current evidence batch contains ten selected, sanitized screenshots. The earlier excluded screenshots are not part of this register. These are source screenshots with opaque masks only, not AI-recreated images.
+Two evidence batches contain thirteen selected, reviewed screenshots. Sensitive account details and unnecessary IP addresses were masked on applicable captures. The earlier excluded screenshots are not part of this register. These are source screenshots with opaque masks only, not AI-recreated images.
 
 | ID | Evidence | Status |
 | --- | --- | --- |
@@ -18,6 +18,9 @@ The current evidence batch contains ten selected, sanitized screenshots. The ear
 | E01-08 | [Microsoft Sentinel activation](phase-01/08-sentinel-activation.webp) | Reviewed / sanitized |
 | E01-09 | [Initial Sentinel overview](phase-01/09-sentinel-pre-ingestion-baseline.webp) | Reviewed / sanitized |
 | E01-10 | [Final resource inventory](phase-01/10-resource-inventory.webp) | Reviewed / sanitized |
+| E01-11 | [Syslog solution and connector](phase-01/11-syslog-solution-connector.webp) | Reviewed / no sensitive details observed |
+| E01-12 | [DCR review and validation](phase-01/12-dcr-review-validation.webp) | Reviewed / sanitized |
+| E01-13 | [Forwarder Python command error](phase-01/13-forwarder-python-command-error.webp) | Reviewed / sanitized |
 
 See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the implementation narrative, actual observations, and remaining checks.
 

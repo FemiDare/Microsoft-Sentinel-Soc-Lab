@@ -1,6 +1,6 @@
 # Microsoft Sentinel SOC Lab
 
-**Status: In development — Phase 1 foundational infrastructure verified; data collection and detection validation pending.**
+**Status: In development — Phase 1 foundational infrastructure verified; Syslog solution installed and DCR configuration validated; deployment and ingestion unverified.**
 
 A hands-on defensive security project covering Microsoft Sentinel telemetry onboarding, Kusto Query Language (KQL), detection engineering, incident triage, investigation, and response automation in a personally owned lab.
 
@@ -29,7 +29,7 @@ flowchart LR
 
 ## Current implementation milestone — 26 December 2026
 
-Configured the Central India resource group, onboarded the Ubuntu VirtualBox VM to Azure Arc, confirmed the local AMA service is running, deployed the Log Analytics workspace, and activated Microsoft Sentinel. DCR association, extension provisioning and end-to-end Syslog ingestion remain unverified.
+Configured the Central India resource group, onboarded the Ubuntu VirtualBox VM to Azure Arc, confirmed the local AMA service is running, deployed the Log Analytics workspace, and activated Microsoft Sentinel. Installed the Syslog solution and reviewed `Ubuntu-VM-DCR` targeting the Arc-connected VM; configuration validation passed. The connector was initially disconnected. Actual DCR deployment/association, collection settings, extension provisioning and end-to-end Syslog ingestion remain unverified. A downloaded forwarder script could not start because `python` was not found; remediation is pending.
 
 [Read the Phase 1 implementation and evidence](docs/phase-01-environment-setup.md) · [Troubleshooting register](docs/troubleshooting.md)
 
