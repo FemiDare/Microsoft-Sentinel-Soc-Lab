@@ -1,6 +1,6 @@
 # Microsoft Sentinel SOC Lab
 
-**Status: In development — Phase 1 infrastructure and AMA extension verified; PIPELINE-001 passed in the intended Sentinel workspace; initial KQL baseline and individual event inspection completed; detection engineering pending.**
+**Status: In development — Phase 1 infrastructure and AMA extension verified; PIPELINE-001 passed in the intended Sentinel workspace; initial KQL baseline, individual event inspection and preliminary synthetic authentication telemetry test passed; detection engineering pending.**
 
 A hands-on defensive security project covering Microsoft Sentinel telemetry onboarding, Kusto Query Language (KQL), detection engineering, incident triage, investigation, and response automation in a personally owned lab.
 
@@ -31,7 +31,7 @@ flowchart LR
 
 Configured the Central India resource group, onboarded the Ubuntu VirtualBox VM to Azure Arc, confirmed the local AMA service is running, deployed the Log Analytics workspace, and activated Microsoft Sentinel. Installed the Syslog solution, deployed `Ubuntu-VM-DCR` in Central India, and verified the Arc machine association and `sentinel-soc-lab` destination in Azure Monitor. The Python invocation error was resolved with Python 3.12.3, and the Rsyslog forwarder script reported a successful restart and installation. The AzureMonitorLinuxAgent extension shows Succeeded (version 1.46.0; automatic upgrades enabled). The DCR edit captures show AUTH and AUTHPRIV set to INFO after adjustment. A synthetic `PIPELINE-001` event was generated locally and one matching Syslog record was retrieved in Advanced Hunting with `sentinel-soc-lab` selected. The expanded result confirms UbuntuVM, authpriv, warning, and the complete synthetic marker. This resolves the earlier workspace-scope discrepancy for PIPELINE-001. Saved facility settings, connector-status refresh, and cost controls remain to be checked.
 
-The initial one-hour KQL baseline returned 11 Syslog events for UbuntuVM in `sentinel-soc-lab`: 10 authpriv informational records and one authpriv warning. This confirms available authentication-facility telemetry, not a long-term baseline or detection result. A subsequent one-hour query restricted to authpriv returned 15 records, including an expanded informational CRON session-closure event for root. The sample illustrates routine scheduled activity and is not evidence of an attack.
+The initial one-hour KQL baseline returned 11 Syslog events for UbuntuVM in `sentinel-soc-lab`: 10 authpriv informational records and one authpriv warning. This confirms available authentication-facility telemetry, not a long-term baseline or detection result. A subsequent one-hour query restricted to authpriv returned 15 records, including an expanded informational CRON session-closure event for root. The sample illustrates routine scheduled activity and is not evidence of an attack. In preliminary test `AUTH-PRE-001`, three simulated failed-authentication events were generated and confirmed locally; Advanced Hunting returned three matching records with `sentinel-soc-lab` selected. Count reconciliation passed; cloud attempt numbers and individual message equality remain to be checked. No analytics rule or incident has been validated yet.
 
 [Read the Phase 1 implementation and evidence](docs/phase-01-environment-setup.md) · [Phase 2 KQL baseline](docs/phase-02-kql-baseline.md) · [Troubleshooting register](docs/troubleshooting.md)
 
@@ -45,6 +45,7 @@ The initial one-hour KQL baseline returned 11 Syslog events for UbuntuVM in `sen
 | [Observed PIPELINE-001 query](queries/01a-pipeline-001-observed.kql) | Verified query returning one matching record in the intended workspace |
 | [Observed KQL baseline](queries/01b-kql-baseline-observed.kql) | Verified one-hour count by facility and severity |
 | [Observed authpriv inspection](queries/01c-authpriv-inspection-observed.kql) | Verified query for individual authentication-facility records |
+| [Observed preliminary authentication query](queries/01d-auth-pre-001-observed.kql) | Three matching synthetic records retrieved in the intended workspace |
 | [Investigation timeline](queries/02-investigation-timeline.kql) | Correlate evidence by test ID |
 | [Scheduled detection](detections/01-repeated-failed-authentication.kql) | Repeated failed-authentication simulation |
 | [NRT detection](detections/02-privileged-access-grant.kql) | Simulated privileged access grant |
@@ -62,6 +63,7 @@ The initial one-hour KQL baseline returned 11 Syslog events for UbuntuVM in `sen
 - [x] Verify the matching record with the intended workspace (`sentinel-soc-lab`) selected in Advanced Hunting.
 - [x] Run an initial KQL baseline by facility and severity for UbuntuVM.
 - [x] Inspect individual authentication-facility records and interpret a sampled CRON event.
+- [x] Generate preliminary synthetic failed-authentication telemetry and verify matching count in Sentinel.
 - [ ] Validate scheduled detection with positive and negative synthetic tests.
 - [ ] Validate NRT detection with a separate synthetic test.
 - [ ] Verify incidents and relevant mapped entities.

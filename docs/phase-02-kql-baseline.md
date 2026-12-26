@@ -1,7 +1,7 @@
 # Phase 2 — Initial KQL baseline and detection preparation
 
 **Captured:** 26 December 2026  
-**Status:** BASELINE-001 and INSPECT-001 passed; scheduled detection and incident validation pending.
+**Status:** BASELINE-001, INSPECT-001 and AUTH-PRE-001 count validation passed; scheduled detection and incident validation pending.
 
 ## Objective
 
@@ -56,6 +56,42 @@ Syslog
 
 This event is consistent with ordinary scheduled Linux CRON activity under the root account. A session-closure message alone does not establish unauthorized access, a login failure, privilege escalation or compromise. The full contents of the other 14 records were not individually inspected in the supplied evidence. The expanded screenshot was selected instead of the redundant collapsed results; no sensitive identifiers were observed. **INSPECT-001: PASS** for retrieval and sample interpretation.
 
+## E02-03 to E02-05 — Preliminary synthetic authentication telemetry
+
+### Local generation (E02-03)
+
+The lab operator used a loop and the Linux logger utility to emit three harmless, labeled synthetic failed-authentication messages. This performs no real authentication attempts.
+
+```bash
+for i in {1..3}; do
+  logger -p authpriv.warning -t soc-lab \
+    "SOC_LAB event=failed_auth user=lab-user src=192.0.2.23 test=AUTH-PRE-001 attempt=$i"
+done
+journalctl -t soc-lab --since "10 minutes ago" --no-pager
+```
+
+The journal confirms three entries with attempt values 1, 2 and 3, at the displayed source time 26 December 13:13:24 (time zone not established). The lab user and documentation IP 192.0.2.23 are synthetic test values.
+
+![AUTH-PRE-001 source command and journal](../evidence/phase-02/03-auth-pre-001-source-journal.webp)
+
+### Cloud retrieval (E02-04 and E02-05)
+
+The [observed preliminary query](../queries/01d-auth-pre-001-observed.kql) searched the prior 30 minutes with the intended workspace `sentinel-soc-lab` selected. Three matching records returned in 9.124 seconds (query runtime, not ingestion latency). All three grid rows show UbuntuVM, soc-lab, authpriv, and warning. The cloud grid timestamps are truncated to the displayed minute (5:13 PM on 26 December 2026). The expanded view additionally shows the beginning of the synthetic message, including the marker, failed_auth, lab-user and documentation IP. Its right edge truncates the test ID and attempt number; the query predicate confirms the test ID, but not the distinct attempt values.
+
+![AUTH-PRE-001 cloud count](../evidence/phase-02/04-auth-pre-001-cloud-count.webp)
+
+![AUTH-PRE-001 expanded cloud record](../evidence/phase-02/05-auth-pre-001-cloud-expanded.webp)
+
+| Metric | Observed |
+| --- | --- |
+| Local records | 3 |
+| Cloud matching records | 3 |
+| Count reconciliation | 3/3 (100%) |
+| Individual cloud attempts | Not fully visible |
+| Analytics alert or incident | Not tested |
+
+**AUTH-PRE-001: PASS for preliminary source-to-cloud count validation.** This is not a measured long-term delivery rate, one-to-one record reconciliation, negative rule test, real authentication failure or production attack. No exact ingestion latency is established. All three evidence views were retained because they show distinct information (source attempts, cloud count, and partial expanded payload). No sensitive identifiers were observed; the original pixels were preserved with metadata stripped.
+
 ## Next validation steps
 
-Develop and test the existing [scheduled synthetic authentication detection](../detections/01-repeated-failed-authentication.kql), using separate negative and positive test IDs. These are planned tests, not observed results. Confirm the saved DCR facilities, connector status and cost controls separately.
+Verify extraction of account, source IP, test ID and distinct attempt values in the cloud query. Develop and test the existing [scheduled synthetic authentication detection](../detections/01-repeated-failed-authentication.kql), using separate negative and positive test IDs. These are planned tests, not observed results. Confirm the saved DCR facilities, connector status and cost controls separately.
