@@ -65,8 +65,12 @@ See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the i
 | E02-24 | [First scheduled incident and alert association](phase-02/24-scheduled-first-incident.webp) | Reviewed / one visible incident, local incident number 8, Medium |
 | E02-25 | [First scheduled alert details](phase-02/25-scheduled-first-alert-details.webp) | Reviewed / unique alert ID masked; scheduled Sentinel source, host and account visible |
 | E02-26 | [First scheduled alert inventory](phase-02/26-scheduled-first-alert-inventory.webp) | Reviewed / one visible Medium New alert, Credential Access |
+| E02-27 | [Incident 8 attack story](phase-02/27-incident-008-attack-story.webp) | Reviewed / mapped entities, activity and creation timestamps |
+| E02-28 | [Incident 8 entity types](phase-02/28-incident-008-entity-types.webp) | Reviewed / Device, IP and User counts = 1 each |
+| E02-29 | [Incident 8 IP evidence](phase-02/29-incident-008-ip-evidence.webp) | Reviewed / documentation IP and Suspicious verdict, no remediation shown |
+| E02-30 | [Incident 8 actual alert result](phase-02/30-incident-008-alert-query-results.webp) | Reviewed / six attempts, generation time; partial alert ID masked, TestId not visible |
 
-See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds twenty-six, for 50 selected screenshots in total. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, and the first scheduled alert and incident.
+See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds thirty, for 54 selected screenshots in total. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, and the first scheduled alert and incident.
 
 ## Suggested file names for later evidence:
 
