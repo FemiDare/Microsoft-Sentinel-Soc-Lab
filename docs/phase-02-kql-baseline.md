@@ -131,4 +131,4 @@ Syslog
 
 ## Next validation steps
 
-Develop and test the existing [scheduled synthetic authentication detection](../detections/01-repeated-failed-authentication.kql), using separate negative and positive test IDs. These are planned tests, not observed results. Confirm the saved DCR facilities, connector status and cost controls separately.
+The [scheduled synthetic authentication rule](phase-02-scheduled-detection.md) has now been created and the wizard and enabled inventory documented. Confirm the full saved query and workspace, then conduct negative and positive tests using separate test IDs. Runtime behavior remains unverified. Confirm the saved DCR facilities, connector status and cost controls separately.

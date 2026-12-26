@@ -46,8 +46,18 @@ See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the i
 | E02-05 | [AUTH-PRE-001 expanded cloud record](phase-02/05-auth-pre-001-cloud-expanded.webp) | Reviewed / synthetic payload fields partially visible; attempt number truncated |
 | E02-06 | [AUTH-PRE-001 entity extraction query](phase-02/06-auth-pre-001-entity-extraction-query.webp) | Reviewed / grouped host, account, IP, test ID and count visible |
 | E02-07 | [AUTH-PRE-001 distinct attempt values and timestamps](phase-02/07-auth-pre-001-distinct-attempts.webp) | Reviewed / count three, attempt set [1,2,3], FirstSeen/LastSeen visible |
+| E02-08 | [MITRE tactic/technique and severity](phase-02/08-scheduled-mitre-severity.webp) | Reviewed / Credential Access T1110, Medium, Enabled in wizard |
+| E02-09 | [Scheduled query editor](phase-02/09-scheduled-query-editor.webp) | Reviewed / partial query visible; final persisted query not shown |
+| E02-10 | [Entity mapping](phase-02/10-scheduled-entity-mapping.webp) | Reviewed / Account, IP, Host mappings configured |
+| E02-11 | [Custom alert details](phase-02/11-scheduled-custom-details.webp) | Reviewed / TestID and FailedAttempts configured |
+| E02-12 | [Query scheduling](phase-02/12-scheduled-query-interval.webp) | Reviewed / 5-minute interval, 10-minute lookback, automatic start |
+| E02-13 | [Alert threshold and event grouping](phase-02/13-scheduled-alert-threshold-grouping.webp) | Reviewed / threshold > 0, alert per result |
+| E02-14 | [Suppression](phase-02/14-scheduled-suppression.webp) | Reviewed / off; simulation not run in capture |
+| E02-15 | [Incident creation setting](phase-02/15-scheduled-incident-settings.webp) | Reviewed / enabled; correlation behavior not tested |
+| E02-16 | [Review validation passed](phase-02/16-scheduled-review-validation.webp) | Reviewed / wizard validation passed, full name, enabled status |
+| E02-17 | [Active rules inventory](phase-02/17-scheduled-active-inventory.webp) | Reviewed / one enabled medium rule with truncated matching name |
 
-See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds seven, for 31 selected screenshots in total.
+See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds seventeen, for 41 selected screenshots in total. See [scheduled rule creation](../docs/phase-02-scheduled-detection.md) for ten distinct rule creation captures.
 
 ## Suggested file names for later evidence:
 
