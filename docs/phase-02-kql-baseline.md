@@ -1,7 +1,7 @@
 # Phase 2 — Initial KQL baseline and detection preparation
 
 **Captured:** 26 December 2026  
-**Status:** BASELINE-001, INSPECT-001 and AUTH-PRE-001 count validation passed; scheduled detection and incident validation pending.
+**Status:** BASELINE-001, INSPECT-001 and AUTH-PRE-001 count validation and EXTRACT-001 entity/attempt extraction passed; scheduled detection and incident validation pending.
 
 ## Objective
 
@@ -87,11 +87,48 @@ The [observed preliminary query](../queries/01d-auth-pre-001-observed.kql) searc
 | Local records | 3 |
 | Cloud matching records | 3 |
 | Count reconciliation | 3/3 (100%) |
-| Individual cloud attempts | Not fully visible |
+| Individual cloud attempts | Not fully visible in E02-04/E02-05; subsequently verified by E02-07 |
 | Analytics alert or incident | Not tested |
 
 **AUTH-PRE-001: PASS for preliminary source-to-cloud count validation.** This is not a measured long-term delivery rate, one-to-one record reconciliation, negative rule test, real authentication failure or production attack. No exact ingestion latency is established. All three evidence views were retained because they show distinct information (source attempts, cloud count, and partial expanded payload). No sensitive identifiers were observed; the original pixels were preserved with metadata stripped.
 
+## E02-06 and E02-07 — Entity extraction and attempt reconciliation
+
+The [observed extraction query](../queries/01e-auth-pre-001-entity-extraction-observed.kql) ran in Advanced Hunting with `sentinel-soc-lab` selected and a 24-hour lookback. It extracts structured values from the synthetic SyslogMessage, aggregates by host, account, source IP and test ID, and collects distinct attempt numbers. The query returned one group in 7.557 seconds (query runtime, not ingestion latency).
+
+```kusto
+Syslog
+| where TimeGenerated >= ago(24h)
+| where Computer == "UbuntuVM"
+| where SyslogMessage contains "AUTH-PRE-001"
+| extend AccountName = extract(@"user=([^\s]+)", 1, SyslogMessage),
+         SourceIP = extract(@"src=([0-9.]+)", 1, SyslogMessage),
+         TestId = extract(@"test=([^\s]+)", 1, SyslogMessage),
+         Attempt = extract(@"attempt=(\d+)", 1, SyslogMessage, typeof(int))
+| summarize FailedAttempts = count(),
+            AttemptNumbers = make_set(Attempt),
+            FirstSeen = min(TimeGenerated),
+            LastSeen = max(TimeGenerated)
+    by Computer, AccountName, SourceIP, TestId
+```
+
+| Field | Observed value |
+| --- | --- |
+| Computer | UbuntuVM |
+| AccountName | lab-user |
+| SourceIP | 192.0.2.23 (documentation IP) |
+| TestId | AUTH-PRE-001 |
+| FailedAttempts | 3 |
+| AttemptNumbers | [1,2,3] |
+| FirstSeen | 26 December 2026, 5:13:24 PM (display time zone not shown) |
+| LastSeen | 26 December 2026, 5:13:24 PM (display time zone not shown) |
+
+![Entity extraction query and grouped result](../evidence/phase-02/06-auth-pre-001-entity-extraction-query.webp)
+
+![Distinct attempt numbers and first/last event timestamps](../evidence/phase-02/07-auth-pre-001-distinct-attempts.webp)
+
+**EXTRACT-001: PASS.** Count and distinct attempt identifiers reconcile with three local records (E02-03). This resolves the outstanding attempt-number verification from E02-04/E02-05; it does not independently prove full message equality or measure ingestion latency. No real authentication attempt, alert, incident, or automatic entity mapping is claimed. The full-query and expanded-attempt views were retained; the redundant intermediate view was omitted. No sensitive personal identifiers were observed.
+
 ## Next validation steps
 
-Verify extraction of account, source IP, test ID and distinct attempt values in the cloud query. Develop and test the existing [scheduled synthetic authentication detection](../detections/01-repeated-failed-authentication.kql), using separate negative and positive test IDs. These are planned tests, not observed results. Confirm the saved DCR facilities, connector status and cost controls separately.
+Develop and test the existing [scheduled synthetic authentication detection](../detections/01-repeated-failed-authentication.kql), using separate negative and positive test IDs. These are planned tests, not observed results. Confirm the saved DCR facilities, connector status and cost controls separately.

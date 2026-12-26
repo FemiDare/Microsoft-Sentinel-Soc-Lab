@@ -1,0 +1,18 @@
+// EXTRACT-001: observed in E02-06 and E02-07 on 26 December 2026.
+// Selected workspace: sentinel-soc-lab. One group, three records.
+// UbuntuVM, lab-user, 192.0.2.23, AUTH-PRE-001, attempts [1,2,3].
+// FirstSeen and LastSeen both display 5:13:24 PM; display timezone not shown.
+// Query runtime 7.557 seconds, not ingestion latency.
+Syslog
+| where TimeGenerated >= ago(24h)
+| where Computer == "UbuntuVM"
+| where SyslogMessage contains "AUTH-PRE-001"
+| extend AccountName = extract(@"user=([^\s]+)", 1, SyslogMessage),
+         SourceIP = extract(@"src=([0-9.]+)", 1, SyslogMessage),
+         TestId = extract(@"test=([^\s]+)", 1, SyslogMessage),
+         Attempt = extract(@"attempt=(\d+)", 1, SyslogMessage, typeof(int))
+| summarize FailedAttempts = count(),
+            AttemptNumbers = make_set(Attempt),
+            FirstSeen = min(TimeGenerated),
+            LastSeen = max(TimeGenerated)
+    by Computer, AccountName, SourceIP, TestId

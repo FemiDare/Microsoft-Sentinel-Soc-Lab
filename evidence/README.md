@@ -44,8 +44,10 @@ See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the i
 | E02-03 | [AUTH-PRE-001 source generation and journal](phase-02/03-auth-pre-001-source-journal.webp) | Reviewed / lab aliases and documentation IP only; attempts 1–3 |
 | E02-04 | [AUTH-PRE-001 cloud count](phase-02/04-auth-pre-001-cloud-count.webp) | Reviewed / three matches in intended selected workspace |
 | E02-05 | [AUTH-PRE-001 expanded cloud record](phase-02/05-auth-pre-001-cloud-expanded.webp) | Reviewed / synthetic payload fields partially visible; attempt number truncated |
+| E02-06 | [AUTH-PRE-001 entity extraction query](phase-02/06-auth-pre-001-entity-extraction-query.webp) | Reviewed / grouped host, account, IP, test ID and count visible |
+| E02-07 | [AUTH-PRE-001 distinct attempt values and timestamps](phase-02/07-auth-pre-001-distinct-attempts.webp) | Reviewed / count three, attempt set [1,2,3], FirstSeen/LastSeen visible |
 
-See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds five, for 29 selected screenshots in total.
+See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds seven, for 31 selected screenshots in total.
 
 ## Suggested file names for later evidence:
 
