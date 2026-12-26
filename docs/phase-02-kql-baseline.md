@@ -1,7 +1,7 @@
 # Phase 2 — Initial KQL baseline and detection preparation
 
 **Captured:** 26 December 2026  
-**Status:** BASELINE-001, INSPECT-001 and AUTH-PRE-001 count validation and EXTRACT-001 entity/attempt extraction passed; scheduled detection and incident validation pending.
+**Status:** BASELINE-001, INSPECT-001 and AUTH-PRE-001 count validation and EXTRACT-001 entity/attempt extraction passed; first scheduled alert and incident observed; formal test attribution and rule evaluation evidence pending.
 
 ## Objective
 
@@ -131,4 +131,4 @@ Syslog
 
 ## Next validation steps
 
-The [scheduled synthetic authentication rule](phase-02-scheduled-detection.md) has now been created and the wizard and enabled inventory documented. Confirm the full saved query and workspace, then conduct negative and positive tests using separate test IDs. Runtime behavior remains unverified. Confirm the saved DCR facilities, connector status and cost controls separately.
+The [scheduled synthetic authentication rule](phase-02-scheduled-detection.md) has now been created and the wizard and enabled inventory documented. The saved threshold and schedule have been confirmed, but the full saved query and rule workspace are not yet fully shown. The initial negative test exceeded the threshold after test ID reuse; the fresh AUTH-NEG-002 test reconciled three records and distinct attempts [1,2,3]. See scheduled-rule documentation for the remaining runtime verification. First scheduled alert and incident are now visible; attribution to an individual test and complete rule-evaluation evidence remain pending. Confirm the saved DCR facilities, connector status and cost controls separately.

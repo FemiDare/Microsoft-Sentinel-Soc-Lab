@@ -56,8 +56,17 @@ See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the i
 | E02-15 | [Incident creation setting](phase-02/15-scheduled-incident-settings.webp) | Reviewed / enabled; correlation behavior not tested |
 | E02-16 | [Review validation passed](phase-02/16-scheduled-review-validation.webp) | Reviewed / wizard validation passed, full name, enabled status |
 | E02-17 | [Active rules inventory](phase-02/17-scheduled-active-inventory.webp) | Reviewed / one enabled medium rule with truncated matching name |
+| E02-18 | [Saved threshold and interval](phase-02/18-scheduled-saved-threshold.webp) | Reviewed / persisted threshold >= 5, grouping and interval visible |
+| E02-19 | [Initial AUTH-NEG-001 source events](phase-02/19-auth-neg-001-initial-source.webp) | Reviewed / three initial events, earlier AUTH-PRE batch visible |
+| E02-20 | [Repeated AUTH-NEG-001 batches](phase-02/20-auth-neg-001-repeated-source.webp) | Reviewed / two later batches using same test ID, lab aliases and documentation IP |
+| E02-21 | [AUTH-NEG-001 cloud aggregation](phase-02/21-auth-neg-001-cloud-count.webp) | Reviewed / six events, distinct attempt set [1,2,3]; not a clean negative test |
+| E02-22 | [AUTH-NEG-002 source journal](phase-02/22-auth-neg-002-source.webp) | Reviewed / three clean retest events with unique test ID, lab aliases and documentation IP |
+| E02-23 | [AUTH-NEG-002 cloud aggregation](phase-02/23-auth-neg-002-cloud-count.webp) | Reviewed / three events, distinct attempts [1,2,3]; detection outcome pending |
+| E02-24 | [First scheduled incident and alert association](phase-02/24-scheduled-first-incident.webp) | Reviewed / one visible incident, local incident number 8, Medium |
+| E02-25 | [First scheduled alert details](phase-02/25-scheduled-first-alert-details.webp) | Reviewed / unique alert ID masked; scheduled Sentinel source, host and account visible |
+| E02-26 | [First scheduled alert inventory](phase-02/26-scheduled-first-alert-inventory.webp) | Reviewed / one visible Medium New alert, Credential Access |
 
-See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds seventeen, for 41 selected screenshots in total. See [scheduled rule creation](../docs/phase-02-scheduled-detection.md) for ten distinct rule creation captures.
+See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds twenty-six, for 50 selected screenshots in total. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, and the first scheduled alert and incident.
 
 ## Suggested file names for later evidence:
 

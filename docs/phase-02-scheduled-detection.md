@@ -1,7 +1,7 @@
 # Phase 2 — Scheduled authentication detection creation
 
 **Captured:** 26 December 2026  
-**Status:** RULE-SETUP-001 passed for rule creation evidence. Full persisted query/workspace verification, live rule evaluations, alert and incident validation remain pending.
+**Status:** RULE-SETUP-001 passed for rule creation evidence; saved five-event threshold and schedule confirmed. Initial AUTH-NEG-001 test is invalid for negative testing because of test ID reuse; clean retest ingestion passed; negative detection outcome and positive test pending. First scheduled Sentinel alert and associated incident observed; test attribution and IP mapping pending. Complete saved query and exact rule workspace, run-level evidence, and controlled positive/negative outcomes remain to be verified.
 
 ## Objective
 
@@ -32,7 +32,7 @@ Create a Microsoft Sentinel scheduled analytics rule to identify groups of at le
 | Automated response | Configuration not shown |
 | Selected workspace | Not displayed in rule screenshots; verify `sentinel-soc-lab` before testing |
 
-The intended query groups by host/account/IP/test ID and applies `FailedAttempts >= 5`. The rule's >0 threshold operates on matching groups, not raw events. The editor and review show the beginning of the actual query but not all lines, so the intended five-event predicate is not independently verified as saved. The red editor underline in the early capture is not treated as a persistent validation error: the later review reports validation passed.
+The intended query groups by host/account/IP/test ID and applies `FailedAttempts >= 5`. The rule's >0 threshold operates on matching groups, not raw events. The editor and review show the beginning of the actual query but not all lines. Subsequent saved-rule evidence (E02-18) confirms the grouping fields and the five-event predicate as persisted, though not every query line or the rule workspace. The red editor underline in the early capture is not treated as a persistent validation error: the later review reports validation passed.
 
 ## Rule setup evidence
 
@@ -88,10 +88,64 @@ Subsequent inventory shows one active medium-severity rule, a scheduled rule ico
 
 Ten distinct screenshots retained from thirteen supplied; the initial zero-rule view, redundant general screen and redundant severity dropdown omitted. No sensitive identifiers observed; screenshot pixels preserved, metadata stripped.
 
-## Formal test plan (not yet executed)
+## E02-18 — Persisted threshold verification
 
-1. Reopen the saved rule in the intended workspace and verify all query lines, especially `FailedAttempts >= 5`, and the configured settings. Document the actual persisted workspace/configuration.
-2. Generate three synthetic `AUTH-NEG-001` events and verify ingestion and distinct attempts. Allow the rule to evaluate the relevant window; confirm successful evaluations and absence of matching alert for that test ID.
+The saved rule details show the full rule name, Medium severity, Enabled status, `by Computer, AccountName, SourceIP, TestId`, `where FailedAttempts >= 5`, and `extend TimeGenerated = LastSeen`. The rule runs every five minutes against the last ten minutes. This independently confirms the saved threshold and schedule; the complete saved query and exact workspace are still not fully visible.
+
+![Saved rule threshold and schedule](../evidence/phase-02/18-scheduled-saved-threshold.webp)
+
+## E02-19 to E02-21 — AUTH-NEG-001 initial test and repeated test finding
+
+The terminal shows an initial three-message AUTH-NEG-001 batch at 13:49:51–13:49:53, with another AUTH-PRE-001 batch visible earlier in the journal (13:48:35). The later terminal capture shows two more batches with identical host, account, source IP and test ID, each using attempt numbers 1–3.
+
+![Initial negative-test source journal](../evidence/phase-02/19-auth-neg-001-initial-source.webp)
+
+| Later source batch (26 Dec 2026; display zone not shown) | Test ID | Attempts | Records |
+| --- | --- | --- | ---: |
+| 14:26:07–14:26:09 | AUTH-NEG-001 | 1, 2, 3 | 3 |
+| 14:29:49–14:29:51 | AUTH-NEG-001 | 1, 2, 3 | 3 |
+| **Combined span: 3 min 44 sec** | **Same test ID** | **1, 2, 3 repeated** | **6** |
+
+![Repeated source batches and journal](../evidence/phase-02/20-auth-neg-001-repeated-source.webp)
+
+The [observed cloud aggregation](../queries/01f-auth-neg-001-observed.kql) uses a 30-minute lookback, UbuntuVM and the AUTH-NEG-001 marker; the selected workspace is `sentinel-soc-lab`. Its result is one group with six records and distinct attempt set [1,2,3] in 2.632 seconds (query runtime, not ingestion latency). Cloud event timestamps and individual messages are not shown. The count is consistent with the two later source batches, not proof of individual record equality.
+
+![Six matching ingested records](../evidence/phase-02/21-auth-neg-001-cloud-count.webp)
+
+**AUTH-NEG-001: INVALID FOR NEGATIVE TEST / RETEST REQUIRED.** Counting records via `count()` yields six while `make_set(Attempt)` deduplicates attempt labels. Two batches sharing the same grouping fields within ten minutes can cross the five-record threshold. If the six records are available to a successful rule execution within the matching window, the expected query result is one qualifying group. The 30-minute exploratory aggregation does not prove that any scheduled execution saw all six records or generated an alert. Do not interpret absence or presence of an alert for this contaminated test as a clean negative result, and do not change the rule threshold to compensate. No live evaluation or specific alert/incident attribution for this batch has been supplied.
+
+Four supplied screenshots retained; no sensitive identifiers observed; pixels preserved and metadata stripped.
+
+## E02-22 to E02-23 — AUTH-NEG-002 clean retest ingestion
+
+The local journal shows three `AUTH-NEG-002` messages from UbuntuVM, with attempt numbers 1, 2 and 3, lab account `lab-user` and documentation IP `192.0.2.23`. Displayed source timestamps are 14:36:40–14:36:42 on 26 December 2026 (display time zone not established). The journal also includes three earlier AUTH-NEG-001 messages; the fresh test identifier separates these from the new batch under the intended grouping.
+
+![Three clean retest source records](../evidence/phase-02/22-auth-neg-002-source.webp)
+
+The [observed Advanced Hunting query](../queries/01g-auth-neg-002-observed.kql), using a 30-minute lookback with `sentinel-soc-lab` selected, returned one row: UbuntuVM, FailedAttempts=3, AttemptNumbers=[1,2,3]. Query duration: 9.322 seconds (runtime, not ingestion latency). The result does not independently establish all individual cloud record fields or exact event/ingestion timestamps.
+
+![Clean retest cloud aggregation](../evidence/phase-02/23-auth-neg-002-cloud-count.webp)
+
+**AUTH-NEG-002: PASS for ingestion count and distinct attempt reconciliation; negative detection outcome PENDING.** Three records are below the intended threshold of five; confirm successful scheduled evaluations covering the ingested events and no matching alert with the AUTH-NEG-002 test identifier. An alert for AUTH-NEG-001 does not invalidate AUTH-NEG-002. No evaluation covering this specific test or alert with its test identifier is shown yet. Two screenshots retained with original pixels and metadata stripped; no sensitive identifiers observed.
+
+## E02-24 to E02-26 — First scheduled detection and associated incident
+
+On 26 December 2026, the supplied Defender portal captures show an incident named `LAB - Repeated Failed Authentication` (incident number 8, Medium severity, one incident in the visible list) with an expanded alert of the same name. The alert detail view confirms the incident association, rule name, scheduled detection source, Microsoft Sentinel service source, Credential Access category, Medium severity, New status and visible host `UbuntuVM` and account `lab-user` entities. The separate Alerts page displays one matching Medium alert in New status. Exact alert or incident creation timestamps, mapped IP entity, custom details TestID and FailedAttempts, full rule evaluation history and alert-triggering records are not shown.
+
+![First scheduled incident with expanded alert](../evidence/phase-02/24-scheduled-first-incident.webp)
+
+![First alert details and mapped host/account](../evidence/phase-02/25-scheduled-first-alert-details.webp)
+
+![First alert inventory](../evidence/phase-02/26-scheduled-first-alert-inventory.webp)
+
+**RULE-OUTPUT-001: PASS (alert and incident existence; visible host/account entities).** This confirms a live scheduled rule generated an alert and an associated incident, not merely a successful query validation. The preceding AUTH-NEG-001 six-record group is a plausible trigger, but alert attribution is unverified until the underlying custom details or event records are inspected. AUTH-NEG-002 remains pending for a valid negative detection test; AUTH-POS-001 remains pending. Do not classify, close, or infer a real attack from this synthetic-lab alert before identifying the underlying test.
+
+Three screenshots retained. Unique alert identifier masked on the details screenshot; incident number retained as local case context. Other content preserved, metadata stripped.
+
+## Remaining formal test plan
+
+1. Confirm the full saved rule query and intended rule workspace; inspect the generated alert's custom TestID and FailedAttempts and IP entity. Inspect successful scheduled evaluations and correlate with the correct test ID and window.
+2. AUTH-NEG-002 has three verified ingested records and distinct attempts; do not regenerate this test ID. Confirm successful evaluations covering the ingested events and no matching alert/incident; record limitations if rule-run evidence is unavailable. If a rerun is required, use a new unique test ID.
 3. Generate six synthetic `AUTH-POS-001` events under a separate test ID. Verify the six ingested records and a matching alert with expected entities, custom details and incident association.
 4. Document actual outcomes, duplicate/overlap behavior, and timings without inferring them from configuration alone. Disable the rule when no longer needed.
 

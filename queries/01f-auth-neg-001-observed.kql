@@ -1,0 +1,11 @@
+// Observed Advanced Hunting query: AUTH-NEG-001; 26 Dec 2026.
+// Returned six records with distinct attempt values [1,2,3] in sentinel-soc-lab.
+// This is a 30-minute exploratory aggregation, not a scheduled rule evaluation.
+Syslog
+| where TimeGenerated >= ago(30m)
+| where Computer == "UbuntuVM"
+| where SyslogMessage contains "AUTH-NEG-001"
+| extend Attempt = extract(@"attempt=(\d+)", 1, SyslogMessage, typeof(int))
+| summarize FailedAttempts = count(),
+            AttemptNumbers = make_set(Attempt)
+    by Computer
