@@ -1,7 +1,7 @@
 # Phase 1 — Environment preparation and validation
 
 **Captured:** 26 December 2026  
-**Status:** Foundational infrastructure, DCR deployment and association/destination verified; remaining Phase 1 checks and ingestion validation pending.  
+**Status:** Infrastructure, DCR association/destination and AMA extension verified. First matching synthetic Syslog event retrieved in Advanced Hunting; intended workspace confirmation pending.  
 **Scope:** Personally owned lab; no production or employer infrastructure.
 
 ## Objective
@@ -27,13 +27,13 @@ Prepare a hybrid Linux security monitoring environment for Microsoft Sentinel. E
 | Syslog solution | Installed, version 3.2.3; Syslog via AMA initially disconnected |
 | DCR | `Ubuntu-VM-DCR` deployed in Central India; Linux Syslog, one resource association, destination `sentinel-soc-lab` |
 | Rsyslog forwarder configuration | Python 3.12.3; installer reported successful configuration and restart; TCP/UDP 514 listener warning noted |
-| Arc extension operation | Successful install/update operation in the scoped Activity log; specific extension name and provisioning state still to verify |
-| Syslog facilities and severity | Not yet verified |
-| Security telemetry ingestion | Not yet validated |
+| AzureMonitorLinuxAgent extension | Succeeded; version 1.46.0; automatic upgrade enabled; status message Enable succeeded |
+| Syslog facilities and severity | Edit screen shows LOG_AUTH and LOG_AUTHPRIV set to LOG_INFO after adjustment; saved settings require confirmation |
+| Security telemetry ingestion | One matching PIPELINE-001 record retrieved from UbuntuVM in Advanced Hunting; selected workspace label differs from intended DCR destination |
 
 ## Implementation and evidence
 
-The source screenshots below were selected from three evidence batches (18, 5 and 7 uploads); redundant screens were omitted. Sensitive identifiers, account information, and device sign-in details were masked with opaque pixel-level redaction. The technical results and lab resource names remain visible. No generated or reconstructed evidence is used.
+The source screenshots below were selected from four evidence batches (18, 5, 7 and 7 uploads); redundant screens were omitted. Sensitive identifiers, account information, and device sign-in details were masked with opaque pixel-level redaction. The technical results and lab resource names remain visible. No generated or reconstructed evidence is used.
 
 ### E01-01 — Resource group configuration
 
@@ -129,7 +129,7 @@ Azure Monitor's DCR overview graph shows the Arc-connected Linux machine `ubuntu
 
 ### E01-16 — Scoped Azure Arc activity log
 
-The activity log filtered to `UbuntuVM` shows successful Azure Arc extension install/update and data collection rule association-related operations. It also shows a separate failed `auditIfNotExists` policy action; no specific policy or cause is established. The activity log does not show the specific extension name or current provisioning state. Verify AzureMonitorLinuxAgent on the machine's Extensions blade.
+The activity log filtered to `UbuntuVM` shows successful Azure Arc extension install/update and data collection rule association-related operations. It also shows a separate failed `auditIfNotExists` policy action; no specific policy or cause is established. The activity log does not show the specific extension name or current provisioning state; the later extension-specific view is recorded in E01-21.
 
 ![Scoped Arc activity log](../evidence/phase-01/16-arc-activity-log-dcr-extension.webp)
 
@@ -138,6 +138,44 @@ The activity log filtered to `UbuntuVM` shows successful Azure Arc extension ins
 The Azure Monitor DCR inventory lists a Linux rule in Central India, one associated resource, Linux Syslog data source and Azure Monitor Logs destination, corroborating the deployment and graph in E01-15. The subscription label and immutable ID are masked.
 
 ![Deployed DCR inventory](../evidence/phase-01/17-dcr-deployed-inventory.webp)
+
+### E01-18 — DCR data-source destination
+
+The Linux Syslog data source's Destination tab shows one Log Analytics destination: `sentinel-soc-lab` in `microsoft-sentinel-rg`, Central India. This corroborates the deployed DCR graph and is important for workspace-scope validation.
+
+![DCR destination detail](../evidence/phase-01/18-dcr-workspace-destination.webp)
+
+### E01-19 — Initial Syslog facility selections
+
+The edit screen shows LOG_ALERT, LOG_AUDIT and LOG_AUTH at LOG_DEBUG, with LOG_AUTHPRIV and several other visible facilities set to None. This is the before snapshot; it does not establish the status of facilities below the visible portion.
+
+![Initial facility selections](../evidence/phase-01/19-syslog-facilities-before.webp)
+
+### E01-20 — Focused authentication facility selections
+
+The subsequent edit screen shows LOG_AUTH and LOG_AUTHPRIV at LOG_INFO, and the visible LOG_ALERT, LOG_AUDIT, LOG_CLOCK and LOG_CRON at None. The Save button is still visible, so the capture records the configured selections but not proof of persistence. Reopen the saved rule to confirm these settings. This adjustment is intended to collect useful authentication events with a more focused log scope.
+
+![Focused authentication facility selections](../evidence/phase-01/20-syslog-auth-facilities-configured.webp)
+
+### E01-21 — Azure Monitor Linux Agent extension provisioning
+
+The specific extension `Microsoft.Azure.Monitor.AzureMonitorLinuxAgent` on UbuntuVM shows Succeeded, version 1.46.0, automatic upgrade Enabled and status message Enable succeeded. The full resource ID is masked. This confirms the extension provisioning status at capture.
+
+![AzureMonitorLinuxAgent provisioning status](../evidence/phase-01/21-ama-extension-succeeded.webp)
+
+### E01-22 — Local PIPELINE-001 event generation
+
+A harmless marker was generated via `logger -p authpriv.warning -t soc-lab 'SOC_LAB event=heartbeat test=PIPELINE-001'`. The subsequent journal query shows the matching marker on UbuntuVM at the displayed terminal time 26 December 12:12:42 (time zone not established). This confirms source-side event generation; it is synthetic telemetry, not an actual attack.
+
+![PIPELINE-001 source event](../evidence/phase-01/22-pipeline-001-local-event.webp)
+
+### E01-23 — First matching Syslog event in Advanced Hunting
+
+The [observed KQL query](../queries/01a-pipeline-001-observed.kql) searched the last hour of the Syslog table for PIPELINE-001 and returned one row. The visible computer is UbuntuVM, facility is authpriv, and severity is warning. The query took 9.86 seconds; this is query runtime, not ingestion latency. The SyslogMessage cell and TimeGenerated are truncated in the screenshot, but the query predicate establishes that the returned record contains the marker.
+
+The Advanced Hunting header shows selected workspace `soc-log-analytics`, while the DCR destination is `sentinel-soc-lab` (E01-18). The matching cloud record is strong evidence of a working telemetry path, but its routing to the intended workspace must be verified directly before the test is marked fully passed. No exact ingestion latency or workspace equivalence is asserted.
+
+![Advanced Hunting PIPELINE-001 result](../evidence/phase-01/23-pipeline-001-advanced-hunting-result.webp)
 
 ## Verification commands
 
@@ -150,6 +188,8 @@ sudo azcmagent show
 sudo systemctl status azuremonitoragent --no-pager
 python3 --version
 sudo python3 Forwarder_AMA_installer.py
+logger -p authpriv.warning -t soc-lab 'SOC_LAB event=heartbeat test=PIPELINE-001'
+journalctl -t soc-lab --since "10 minutes ago" --no-pager
 ```
 
 These checks establish the endpoint OS and architecture, Arc status, and local AMA service state. A connected machine and running agent do not, by themselves, prove that logs reach the workspace.
@@ -163,13 +203,16 @@ These checks establish the endpoint OS and architecture, Arc status, and local A
 - The forwarder failed when invoked as `python`; use of `python3` remediated the execution issue (E01-14). The installer reports an opened listener and configuration changes; verify the lab remains isolated.
 - The VM activity log shows a failed `auditIfNotExists` policy action alongside successful DCR association and Arc extension operations; investigate separately if needed. No causal relationship is inferred.
 
+- The first Advanced Hunting query returned one match but its selected workspace label differs from the intended DCR destination; verify the exact workspace before asserting a completed intended-workspace pipeline.
+
 See [the troubleshooting register](troubleshooting.md) for the follow-up.
 
 ## Remaining evidence and next milestone
 
-- Verify the AzureMonitorLinuxAgent extension provisioning state on the Arc machine.
+- AzureMonitorLinuxAgent extension provisioning is now verified (E01-21).
 - Record the lab budget/cost-control configuration as applicable, without personal billing details.
-- Verify the deployed DCR's Linux Syslog facility and minimum severity selections, particularly `authpriv` at Warning or an appropriate less restrictive level for PIPELINE-001. The deployment, machine association and destination are now corroborated.
-- Validate the Syslog connector and a fresh, clearly labeled `PIPELINE-001` event in the `Syslog` table; then record the actual outcome in the [validation log](validation-log.md).
+- Reopen the saved DCR and confirm LOG_AUTH/LOG_AUTHPRIV at LOG_INFO; verify any other enabled facilities needed for the lab.
+- In Azure Monitor or Log Analytics, open the intended workspace `sentinel-soc-lab` and query PIPELINE-001 with the full message, event timestamp and workspace scope visible; if necessary generate a fresh marker with a new test ID.
+- Recheck the connector status and record the final result in the [validation log](validation-log.md).
 
-Until these checks are complete, the SIEM collection pipeline remains unverified. No analytics detections, alerts, investigations or automation are claimed as completed.
+The first matching cloud event is observed; intended-workspace verification remains pending. No analytics detections, alerts, investigations or automation are claimed as completed.

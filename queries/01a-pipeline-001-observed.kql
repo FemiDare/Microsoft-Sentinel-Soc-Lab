@@ -1,0 +1,11 @@
+// Observed query from E01-23, 26 December 2026.
+// One matching row: UbuntuVM, authpriv, warning.
+// Advanced Hunting selected workspace label: soc-log-analytics.
+// Intended DCR destination: sentinel-soc-lab; verify directly before marking full pipeline pass.
+// Query duration 9.86 seconds, not ingestion latency.
+Syslog
+| where TimeGenerated >= ago(1h)
+| where SyslogMessage contains "PIPELINE-001"
+| project TimeGenerated, Computer, Facility,
+          SeverityLevel, SyslogMessage
+| order by TimeGenerated desc

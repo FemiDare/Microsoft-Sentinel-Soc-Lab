@@ -4,7 +4,7 @@ Add your own sanitized evidence here after executing each step. Do not create fa
 
 ## Phase 1 — accepted evidence
 
-Three evidence batches contain seventeen selected, reviewed screenshots. Sensitive account details and unnecessary IP addresses were masked on applicable captures. The earlier excluded screenshots are not part of this register. These are source screenshots with opaque masks only, not AI-recreated images.
+Four evidence batches contain twenty-three selected, reviewed screenshots. Sensitive account details and unnecessary IP addresses were masked on applicable captures. The earlier excluded screenshots are not part of this register. These are source screenshots with opaque masks only, not AI-recreated images.
 
 | ID | Evidence | Status |
 | --- | --- | --- |
@@ -25,6 +25,12 @@ Three evidence batches contain seventeen selected, reviewed screenshots. Sensiti
 | E01-15 | [DCR association and workspace destination](phase-01/15-dcr-association-destination.webp) | Reviewed / sanitized |
 | E01-16 | [Scoped Arc activity log](phase-01/16-arc-activity-log-dcr-extension.webp) | Reviewed / sanitized |
 | E01-17 | [Deployed DCR inventory](phase-01/17-dcr-deployed-inventory.webp) | Reviewed / sanitized |
+| E01-18 | [DCR destination detail](phase-01/18-dcr-workspace-destination.webp) | Reviewed / no sensitive details observed |
+| E01-19 | [Initial Syslog facility selections](phase-01/19-syslog-facilities-before.webp) | Reviewed / no sensitive details observed |
+| E01-20 | [Focused authentication facility selections](phase-01/20-syslog-auth-facilities-configured.webp) | Reviewed / no sensitive details observed |
+| E01-21 | [AMA extension provisioning](phase-01/21-ama-extension-succeeded.webp) | Reviewed / sanitized |
+| E01-22 | [PIPELINE-001 local source event](phase-01/22-pipeline-001-local-event.webp) | Reviewed / no sensitive details observed |
+| E01-23 | [PIPELINE-001 Advanced Hunting query result](phase-01/23-pipeline-001-advanced-hunting-result.webp) | Reviewed / workspace scope discrepancy noted |
 
 See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the implementation narrative, actual observations, and remaining checks.
 
