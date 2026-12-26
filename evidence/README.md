@@ -35,6 +35,14 @@ Five evidence batches contain twenty-four selected, reviewed screenshots. Sensit
 
 See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the implementation narrative, actual observations, and remaining checks.
 
+## Phase 2 — accepted evidence
+
+| ID | Evidence | Status |
+| --- | --- | --- |
+| E02-01 | [Initial KQL facility/severity baseline](phase-02/01-kql-baseline-facility-severity.webp) | Reviewed / no sensitive details observed; 11 events in two groups |
+
+See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds one, for 25 selected screenshots in total.
+
 ## Suggested file names for later evidence:
 
 | ID | Artifact |

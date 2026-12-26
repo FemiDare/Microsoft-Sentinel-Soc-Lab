@@ -1,0 +1,9 @@
+// BASELINE-001: observed in E02-01 on 26 December 2026.
+// Workspace selected: sentinel-soc-lab.
+// Result: authpriv/info = 10; authpriv/warning = 1 (11 events).
+// Query runtime: 8.873 seconds; not ingestion latency.
+Syslog
+| where TimeGenerated >= ago(1h)
+| where Computer == "UbuntuVM"
+| summarize EventCount = count() by Facility, SeverityLevel
+| order by EventCount desc

@@ -1,6 +1,6 @@
 # Microsoft Sentinel SOC Lab
 
-**Status: In development — Phase 1 infrastructure and AMA extension verified; PIPELINE-001 passed in the intended Sentinel workspace; detection engineering pending.**
+**Status: In development — Phase 1 infrastructure and AMA extension verified; PIPELINE-001 passed in the intended Sentinel workspace; initial KQL baseline completed; detection engineering pending.**
 
 A hands-on defensive security project covering Microsoft Sentinel telemetry onboarding, Kusto Query Language (KQL), detection engineering, incident triage, investigation, and response automation in a personally owned lab.
 
@@ -31,7 +31,9 @@ flowchart LR
 
 Configured the Central India resource group, onboarded the Ubuntu VirtualBox VM to Azure Arc, confirmed the local AMA service is running, deployed the Log Analytics workspace, and activated Microsoft Sentinel. Installed the Syslog solution, deployed `Ubuntu-VM-DCR` in Central India, and verified the Arc machine association and `sentinel-soc-lab` destination in Azure Monitor. The Python invocation error was resolved with Python 3.12.3, and the Rsyslog forwarder script reported a successful restart and installation. The AzureMonitorLinuxAgent extension shows Succeeded (version 1.46.0; automatic upgrades enabled). The DCR edit captures show AUTH and AUTHPRIV set to INFO after adjustment. A synthetic `PIPELINE-001` event was generated locally and one matching Syslog record was retrieved in Advanced Hunting with `sentinel-soc-lab` selected. The expanded result confirms UbuntuVM, authpriv, warning, and the complete synthetic marker. This resolves the earlier workspace-scope discrepancy for PIPELINE-001. Saved facility settings, connector-status refresh, and cost controls remain to be checked.
 
-[Read the Phase 1 implementation and evidence](docs/phase-01-environment-setup.md) · [Troubleshooting register](docs/troubleshooting.md)
+The initial one-hour KQL baseline returned 11 Syslog events for UbuntuVM in `sentinel-soc-lab`: 10 authpriv informational records and one authpriv warning. This confirms available authentication-facility telemetry, not a long-term baseline or detection result.
+
+[Read the Phase 1 implementation and evidence](docs/phase-01-environment-setup.md) · [Phase 2 KQL baseline](docs/phase-02-kql-baseline.md) · [Troubleshooting register](docs/troubleshooting.md)
 
 ## Documentation and starter artifacts
 
@@ -41,6 +43,7 @@ Configured the Central India resource group, onboarded the Ubuntu VirtualBox VM 
 | [Validation log](docs/validation-log.md) | Expected and actual test results |
 | [Telemetry query](queries/01-telemetry-validation.kql) | Confirm collection |
 | [Observed PIPELINE-001 query](queries/01a-pipeline-001-observed.kql) | Verified query returning one matching record in the intended workspace |
+| [Observed KQL baseline](queries/01b-kql-baseline-observed.kql) | Verified one-hour count by facility and severity |
 | [Investigation timeline](queries/02-investigation-timeline.kql) | Correlate evidence by test ID |
 | [Scheduled detection](detections/01-repeated-failed-authentication.kql) | Repeated failed-authentication simulation |
 | [NRT detection](detections/02-privileged-access-grant.kql) | Simulated privileged access grant |
@@ -56,6 +59,7 @@ Configured the Central India resource group, onboarded the Ubuntu VirtualBox VM 
 - [ ] Verify saved Syslog facilities/severity.
 - [x] Generate a benign local marker and retrieve a matching Syslog record in a cloud query.
 - [x] Verify the matching record with the intended workspace (`sentinel-soc-lab`) selected in Advanced Hunting.
+- [x] Run an initial KQL baseline by facility and severity for UbuntuVM.
 - [ ] Validate scheduled detection with positive and negative synthetic tests.
 - [ ] Validate NRT detection with a separate synthetic test.
 - [ ] Verify incidents and relevant mapped entities.
