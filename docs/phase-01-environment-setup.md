@@ -1,7 +1,7 @@
 # Phase 1 — Environment preparation and validation
 
 **Captured:** 26 December 2026  
-**Status:** Foundational infrastructure verified from screenshots; remaining Phase 1 checks pending.  
+**Status:** Foundational infrastructure, DCR deployment and association/destination verified; remaining Phase 1 checks and ingestion validation pending.  
 **Scope:** Personally owned lab; no production or employer infrastructure.
 
 ## Objective
@@ -25,12 +25,15 @@ Prepare a hybrid Linux security monitoring environment for Microsoft Sentinel. E
 | Azure Monitor Agent | Local service enabled and running at capture; prior restart visible |
 | Microsoft Sentinel | Activated on the intended workspace |
 | Syslog solution | Installed, version 3.2.3; Syslog via AMA initially disconnected |
-| DCR | `Ubuntu-VM-DCR`; validation passed with `UbuntuVM` selected and Linux Syslog as event type; deployment and actual association not verified |
+| DCR | `Ubuntu-VM-DCR` deployed in Central India; Linux Syslog, one resource association, destination `sentinel-soc-lab` |
+| Rsyslog forwarder configuration | Python 3.12.3; installer reported successful configuration and restart; TCP/UDP 514 listener warning noted |
+| Arc extension operation | Successful install/update operation in the scoped Activity log; specific extension name and provisioning state still to verify |
+| Syslog facilities and severity | Not yet verified |
 | Security telemetry ingestion | Not yet validated |
 
 ## Implementation and evidence
 
-The source screenshots below were selected from two evidence batches (18 and 5 uploads); redundant screens were omitted. Sensitive identifiers, account information, and device sign-in details were masked with opaque pixel-level redaction. The technical results and lab resource names remain visible. No generated or reconstructed evidence is used.
+The source screenshots below were selected from three evidence batches (18, 5 and 7 uploads); redundant screens were omitted. Sensitive identifiers, account information, and device sign-in details were masked with opaque pixel-level redaction. The technical results and lab resource names remain visible. No generated or reconstructed evidence is used.
 
 ### E01-01 — Resource group configuration
 
@@ -106,11 +109,35 @@ The DCR review screen reports Validation passed for `Ubuntu-VM-DCR` in `Microsof
 
 ### E01-13 — Forwarder script execution error
 
-The terminal shows that the Microsoft-provided `Forwarder_AMA_installer.py` file downloaded successfully (HTTP 200, 13,604 bytes), followed by `sudo: python: command not found`. The download and error are observed; script execution, remediation, and configuration changes are not established. The likely resolution is to check `python3 --version` and, only if the forwarder is required, execute `sudo python3 Forwarder_AMA_installer.py` after reviewing the official script. For local-only Linux Syslog, first verify the DCR and locally generated log ingestion. Do not open inbound Syslog access when external forwarding is not needed.
+The terminal shows that the Microsoft-provided `Forwarder_AMA_installer.py` file downloaded successfully (HTTP 200, 13,604 bytes), followed by `sudo: python: command not found`. The download and error are observed; script execution had not succeeded at this capture; later remediation is evidenced in E01-14. The likely resolution is to check `python3 --version` and, only if the forwarder is required, execute `sudo python3 Forwarder_AMA_installer.py` after reviewing the official script. For local-only Linux Syslog, first verify the DCR and locally generated log ingestion. Do not open inbound Syslog access when external forwarding is not needed.
 
 ![Forwarder Python command error](../evidence/phase-01/13-forwarder-python-command-error.webp)
 
 Reference: [Microsoft Learn — Configure the Linux Syslog daemon](https://learn.microsoft.com/en-us/azure/sentinel/forward-syslog-monitor-agent), [Ingest Syslog and CEF with AMA](https://learn.microsoft.com/en-us/azure/sentinel/connect-cef-syslog-ama).
+
+### E01-14 — Forwarder script remediation using Python 3
+
+The earlier command-not-found issue was remediated by verifying Python 3.12.3 and invoking the already-downloaded script with `sudo python3 Forwarder_AMA_installer.py`. The terminal reports an existing Rsyslog daemon, an updated `/etc/rsyslog.conf`, a successful service restart, and installation completed successfully. The installer warns that it opens TCP/UDP port 514 for inbound messages and warns against unnecessary local log storage. These are installer-reported results; the actual listener binding, firewall exposure, and ongoing service health have not been independently tested. For this local lab, keep external Syslog access isolated and avoid unnecessary exposure.
+
+![Successful Python 3 remediation](../evidence/phase-01/14-forwarder-python3-remediation.webp)
+
+### E01-15 — Verified DCR association and destination
+
+Azure Monitor's DCR overview graph shows the Arc-connected Linux machine `ubuntuvm` linked to the Linux Syslog DCR `ubuntu-vm-dcr`, with Log Analytics workspace `sentinel-soc-lab` as the destination. There is one DCR and one destination. This confirms the control-plane configuration; the workspace displayed in the resources summary as not collecting is not evidence of a failed Linux ingestion pipeline. A successful Syslog query is required to verify delivery.
+
+![DCR association and workspace destination](../evidence/phase-01/15-dcr-association-destination.webp)
+
+### E01-16 — Scoped Azure Arc activity log
+
+The activity log filtered to `UbuntuVM` shows successful Azure Arc extension install/update and data collection rule association-related operations. It also shows a separate failed `auditIfNotExists` policy action; no specific policy or cause is established. The activity log does not show the specific extension name or current provisioning state. Verify AzureMonitorLinuxAgent on the machine's Extensions blade.
+
+![Scoped Arc activity log](../evidence/phase-01/16-arc-activity-log-dcr-extension.webp)
+
+### E01-17 — Deployed Data Collection Rule inventory
+
+The Azure Monitor DCR inventory lists a Linux rule in Central India, one associated resource, Linux Syslog data source and Azure Monitor Logs destination, corroborating the deployment and graph in E01-15. The subscription label and immutable ID are masked.
+
+![Deployed DCR inventory](../evidence/phase-01/17-dcr-deployed-inventory.webp)
 
 ## Verification commands
 
@@ -121,6 +148,8 @@ cat /etc/os-release
 uname -m
 sudo azcmagent show
 sudo systemctl status azuremonitoragent --no-pager
+python3 --version
+sudo python3 Forwarder_AMA_installer.py
 ```
 
 These checks establish the endpoint OS and architecture, Arc status, and local AMA service state. A connected machine and running agent do not, by themselves, prove that logs reach the workspace.
@@ -131,7 +160,8 @@ These checks establish the endpoint OS and architecture, Arc status, and local A
 - AMA reported an earlier failed service exit and succeeded after a scheduled restart; its long-term stability and the cause of the earlier exit are not established.
 - Sentinel's initial overview displayed an error and N/A event/alert counts before ingestion was validated.
 
-- The forwarder script download succeeded, but execution via `python` failed. Python 3 availability and any required remediation remain unverified.
+- The forwarder failed when invoked as `python`; use of `python3` remediated the execution issue (E01-14). The installer reports an opened listener and configuration changes; verify the lab remains isolated.
+- The VM activity log shows a failed `auditIfNotExists` policy action alongside successful DCR association and Arc extension operations; investigate separately if needed. No causal relationship is inferred.
 
 See [the troubleshooting register](troubleshooting.md) for the follow-up.
 
@@ -139,7 +169,7 @@ See [the troubleshooting register](troubleshooting.md) for the follow-up.
 
 - Verify the AzureMonitorLinuxAgent extension provisioning state on the Arc machine.
 - Record the lab budget/cost-control configuration as applicable, without personal billing details.
-- Confirm successful deployment of the reviewed DCR, then verify the correct workspace destination, facilities, severity, and active machine association.
+- Verify the deployed DCR's Linux Syslog facility and minimum severity selections, particularly `authpriv` at Warning or an appropriate less restrictive level for PIPELINE-001. The deployment, machine association and destination are now corroborated.
 - Validate the Syslog connector and a fresh, clearly labeled `PIPELINE-001` event in the `Syslog` table; then record the actual outcome in the [validation log](validation-log.md).
 
 Until these checks are complete, the SIEM collection pipeline remains unverified. No analytics detections, alerts, investigations or automation are claimed as completed.

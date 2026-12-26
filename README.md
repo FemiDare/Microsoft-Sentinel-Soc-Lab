@@ -1,6 +1,6 @@
 # Microsoft Sentinel SOC Lab
 
-**Status: In development — Phase 1 foundational infrastructure verified; Syslog solution installed and DCR configuration validated; deployment and ingestion unverified.**
+**Status: In development — Phase 1 foundational infrastructure, Syslog solution and deployed DCR association/destination verified; ingestion validation pending.**
 
 A hands-on defensive security project covering Microsoft Sentinel telemetry onboarding, Kusto Query Language (KQL), detection engineering, incident triage, investigation, and response automation in a personally owned lab.
 
@@ -29,7 +29,7 @@ flowchart LR
 
 ## Current implementation milestone — 26 December 2026
 
-Configured the Central India resource group, onboarded the Ubuntu VirtualBox VM to Azure Arc, confirmed the local AMA service is running, deployed the Log Analytics workspace, and activated Microsoft Sentinel. Installed the Syslog solution and reviewed `Ubuntu-VM-DCR` targeting the Arc-connected VM; configuration validation passed. The connector was initially disconnected. Actual DCR deployment/association, collection settings, extension provisioning and end-to-end Syslog ingestion remain unverified. A downloaded forwarder script could not start because `python` was not found; remediation is pending.
+Configured the Central India resource group, onboarded the Ubuntu VirtualBox VM to Azure Arc, confirmed the local AMA service is running, deployed the Log Analytics workspace, and activated Microsoft Sentinel. Installed the Syslog solution, deployed `Ubuntu-VM-DCR` in Central India, and verified the Arc machine association and `sentinel-soc-lab` destination in Azure Monitor. The Python invocation error was resolved with Python 3.12.3, and the Rsyslog forwarder script reported a successful restart and installation. The Arc activity log records a successful extension install/update operation, but the extension-specific provisioning state, exact Syslog facility/severity settings, and end-to-end ingestion are still unverified.
 
 [Read the Phase 1 implementation and evidence](docs/phase-01-environment-setup.md) · [Troubleshooting register](docs/troubleshooting.md)
 
@@ -50,7 +50,8 @@ Configured the Central India resource group, onboarded the Ubuntu VirtualBox VM 
 
 - [x] Confirm local Linux VM, Azure Arc connectivity and local AMA service status.
 - [ ] Verify AzureMonitorLinuxAgent extension provisioning and cost controls.
-- [ ] Verify DCR association, target workspace, and Syslog ingestion.
+- [x] Verify DCR deployment, machine association and target workspace.
+- [ ] Verify Syslog facilities/severity and end-to-end ingestion.
 - [ ] Validate scheduled detection with positive and negative synthetic tests.
 - [ ] Validate NRT detection with a separate synthetic test.
 - [ ] Verify incidents and relevant mapped entities.

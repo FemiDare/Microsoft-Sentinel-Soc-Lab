@@ -4,7 +4,7 @@ Add your own sanitized evidence here after executing each step. Do not create fa
 
 ## Phase 1 — accepted evidence
 
-Two evidence batches contain thirteen selected, reviewed screenshots. Sensitive account details and unnecessary IP addresses were masked on applicable captures. The earlier excluded screenshots are not part of this register. These are source screenshots with opaque masks only, not AI-recreated images.
+Three evidence batches contain seventeen selected, reviewed screenshots. Sensitive account details and unnecessary IP addresses were masked on applicable captures. The earlier excluded screenshots are not part of this register. These are source screenshots with opaque masks only, not AI-recreated images.
 
 | ID | Evidence | Status |
 | --- | --- | --- |
@@ -21,6 +21,10 @@ Two evidence batches contain thirteen selected, reviewed screenshots. Sensitive 
 | E01-11 | [Syslog solution and connector](phase-01/11-syslog-solution-connector.webp) | Reviewed / no sensitive details observed |
 | E01-12 | [DCR review and validation](phase-01/12-dcr-review-validation.webp) | Reviewed / sanitized |
 | E01-13 | [Forwarder Python command error](phase-01/13-forwarder-python-command-error.webp) | Reviewed / sanitized |
+| E01-14 | [Successful Python 3 remediation](phase-01/14-forwarder-python3-remediation.webp) | Reviewed / no sensitive details observed |
+| E01-15 | [DCR association and workspace destination](phase-01/15-dcr-association-destination.webp) | Reviewed / sanitized |
+| E01-16 | [Scoped Arc activity log](phase-01/16-arc-activity-log-dcr-extension.webp) | Reviewed / sanitized |
+| E01-17 | [Deployed DCR inventory](phase-01/17-dcr-deployed-inventory.webp) | Reviewed / sanitized |
 
 See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the implementation narrative, actual observations, and remaining checks.
 
