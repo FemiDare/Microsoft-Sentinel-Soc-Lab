@@ -1,7 +1,7 @@
 # Implementation and documentation guide
 
 **Environment:** personally owned Linux VirtualBox VM, existing Azure Arc/AMA configuration, Azure subscription and Microsoft Sentinel workspace.  
-**Status:** implementation pending. Every output below is an expected result unless recorded as observed in [the validation log](validation-log.md).
+**Status:** implementation in progress. Phase 1 foundational infrastructure is documented in [the environment setup record](phase-01-environment-setup.md). Every output below is an expected result unless recorded as observed in [the validation log](validation-log.md).
 
 ## 0. Define the scope and control costs
 

@@ -1,0 +1,122 @@
+# Phase 1 — Environment preparation and validation
+
+**Captured:** 26 December 2026  
+**Status:** Foundational infrastructure verified from screenshots; remaining Phase 1 checks pending.  
+**Scope:** Personally owned lab; no production or employer infrastructure.
+
+## Objective
+
+Prepare a hybrid Linux security monitoring environment for Microsoft Sentinel. Establish the VM identity and management connection, confirm the local Azure Monitor Agent (AMA) service, deploy the Log Analytics workspace and enable Sentinel. End-to-end telemetry is validated separately.
+
+## Observed configuration
+
+| Component | Observed value / status |
+| --- | --- |
+| Lab resource group | `Microsoft-Sentinel-RG` |
+| Azure region | Central India |
+| Workspace | `sentinel-soc-lab` |
+| Workspace pricing tier | Pay-as-you-go, as shown in the workspace review |
+| Endpoint | `UbuntuVM` |
+| OS | Ubuntu 24.04.4 LTS (Noble Numbat), x86_64 |
+| Hypervisor | VirtualBox |
+| Azure Arc | Connected; public endpoint selected; automatic upgrades enabled |
+| Arc agent version | 1.71.03627.1777 |
+| Arc identity | System-assigned, filesystem key store selected after no TPM was detected |
+| Azure Monitor Agent | Local service enabled and running at capture; prior restart visible |
+| Microsoft Sentinel | Activated on the intended workspace |
+| DCR / Syslog connector | Not yet verified |
+| Security telemetry ingestion | Not yet validated |
+
+## Implementation and evidence
+
+The following source screenshots were selected from the new 18-image evidence batch; redundant screens were omitted. Sensitive identifiers, account information, and device sign-in details were masked with opaque pixel-level redaction. The technical results and lab resource names remain visible. No generated or reconstructed evidence is used.
+
+### E01-01 — Resource group configuration
+
+The Basics page shows `Microsoft-Sentinel-RG` in Central India. Creation is corroborated by the final resource inventory (E01-10).
+
+![Resource group configuration](../evidence/phase-01/01-resource-group-configuration.webp)
+
+### E01-02 — Azure Arc onboarding settings
+
+Automatic agent upgrades are selected and the public endpoint connectivity option is selected. This is a configuration screen, not proof of successful connectivity. No private endpoint or proxy configuration is shown.
+
+![Azure Arc onboarding settings](../evidence/phase-01/02-arc-connectivity-configuration.webp)
+
+### E01-03 — Azure Arc onboarding result
+
+The terminal reaches 100% and reports `Connected machine to Azure`. A warning indicates no TPM was detected; filesystem identity key storage was selected. Device sign-in information and resource identifiers are masked.
+
+![Azure Arc onboarding result](../evidence/phase-01/03-arc-onboarding-success.webp)
+
+### E01-04 — Linux endpoint and Arc resource context
+
+`cat /etc/os-release` identifies Ubuntu 24.04.4 LTS (Noble Numbat); `uname -m` returns `x86_64`. The visible portion of `azcmagent show` associates the lab host with the intended resource group and Central India, using a system-assigned identity.
+
+![Linux endpoint and Arc resource context](../evidence/phase-01/04-linux-system-information.webp)
+
+### E01-05 — Connected Machine Agent verification
+
+`azcmagent show` reports Connected, a last heartbeat of 2026-12-26 11:02:18 UTC, agent version 1.71.03627.1777, VirtualBox and active dependent services. Agent error fields are empty at capture.
+
+![Connected Machine Agent verification](../evidence/phase-01/05-arc-connected-status.webp)
+
+### E01-06 — Azure Monitor Agent service check
+
+`systemctl status azuremonitoragent --no-pager` shows the local service enabled and active (running) since 2026-12-26 11:02:28 UTC. The journal also shows a preceding failed exit and a scheduled restart that succeeded. This verifies local service status, not extension provisioning or ingestion.
+
+![Azure Monitor Agent service check](../evidence/phase-01/06-azure-monitor-agent-service.webp)
+
+### E01-07 — Log Analytics workspace configuration
+
+The workspace review screen reports validation passed for `sentinel-soc-lab` in `Microsoft-Sentinel-RG`, Central India, on the pay-as-you-go tier. Actual deployment is corroborated by E01-10.
+
+![Log Analytics workspace configuration](../evidence/phase-01/07-workspace-validation.webp)
+
+### E01-08 — Microsoft Sentinel activation
+
+The portal confirms Microsoft Sentinel free trial activation for the selected workspace, with displayed dates 26 December 2026 to 26 January 2027 (23:59:59 UTC). This is the portal's observed notice; actual billing and usage still require monitoring.
+
+![Microsoft Sentinel activation](../evidence/phase-01/08-sentinel-activation.webp)
+
+### E01-09 — Initial Sentinel overview
+
+The newly enabled workspace shows 0 incidents, N/A event and alert counts and an Error banner. It is a pre-validation baseline and does not establish working telemetry or diagnose the dashboard error.
+
+![Initial Sentinel overview](../evidence/phase-01/09-sentinel-pre-ingestion-baseline.webp)
+
+### E01-10 — Final resource inventory
+
+Resource Manager shows the expected Arc machine `UbuntuVM`, Log Analytics workspace `sentinel-soc-lab`, and `SecurityInsights(sentinel-soc-lab)` solution in the intended resource group and region. No DCR is shown in this inventory.
+
+![Final resource inventory](../evidence/phase-01/10-resource-inventory.webp)
+
+## Verification commands
+
+The following commands are visible in the captured terminal evidence:
+
+```bash
+cat /etc/os-release
+uname -m
+sudo azcmagent show
+sudo systemctl status azuremonitoragent --no-pager
+```
+
+These checks establish the endpoint OS and architecture, Arc status, and local AMA service state. A connected machine and running agent do not, by themselves, prove that logs reach the workspace.
+
+## Troubleshooting observations
+
+- Arc onboarding reported a TPM warning and selected filesystem identity key storage; the connection subsequently succeeded.
+- AMA reported an earlier failed service exit and succeeded after a scheduled restart; its long-term stability and the cause of the earlier exit are not established.
+- Sentinel's initial overview displayed an error and N/A event/alert counts before ingestion was validated.
+
+See [the troubleshooting register](troubleshooting.md) for the follow-up.
+
+## Remaining evidence and next milestone
+
+- Verify the AzureMonitorLinuxAgent extension provisioning state on the Arc machine.
+- Record the lab budget/cost-control configuration as applicable, without personal billing details.
+- Inspect or create the dedicated Syslog DCR, verify the correct workspace destination, facilities, severity, and machine association.
+- Validate the Syslog connector and a fresh, clearly labeled `PIPELINE-001` event in the `Syslog` table; then record the actual outcome in the [validation log](validation-log.md).
+
+Until these checks are complete, the SIEM collection pipeline remains unverified. No analytics detections, alerts, investigations or automation are claimed as completed.

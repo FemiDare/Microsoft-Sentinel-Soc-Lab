@@ -2,7 +2,26 @@
 
 Add your own sanitized evidence here after executing each step. Do not create fake screenshots or fill in results before testing.
 
-Suggested file names:
+## Phase 1 — accepted evidence
+
+The current evidence batch contains ten selected, sanitized screenshots. The earlier excluded screenshots are not part of this register. These are source screenshots with opaque masks only, not AI-recreated images.
+
+| ID | Evidence | Status |
+| --- | --- | --- |
+| E01-01 | [Resource group configuration](phase-01/01-resource-group-configuration.webp) | Reviewed / sanitized |
+| E01-02 | [Azure Arc onboarding settings](phase-01/02-arc-connectivity-configuration.webp) | Reviewed / sanitized |
+| E01-03 | [Azure Arc onboarding result](phase-01/03-arc-onboarding-success.webp) | Reviewed / sanitized |
+| E01-04 | [Linux endpoint and Arc resource context](phase-01/04-linux-system-information.webp) | Reviewed / sanitized |
+| E01-05 | [Connected Machine Agent verification](phase-01/05-arc-connected-status.webp) | Reviewed / sanitized |
+| E01-06 | [Azure Monitor Agent service check](phase-01/06-azure-monitor-agent-service.webp) | Reviewed / sanitized |
+| E01-07 | [Log Analytics workspace configuration](phase-01/07-workspace-validation.webp) | Reviewed / sanitized |
+| E01-08 | [Microsoft Sentinel activation](phase-01/08-sentinel-activation.webp) | Reviewed / sanitized |
+| E01-09 | [Initial Sentinel overview](phase-01/09-sentinel-pre-ingestion-baseline.webp) | Reviewed / sanitized |
+| E01-10 | [Final resource inventory](phase-01/10-resource-inventory.webp) | Reviewed / sanitized |
+
+See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the implementation narrative, actual observations, and remaining checks.
+
+## Suggested file names for later evidence:
 
 | ID | Artifact |
 | --- | --- |
