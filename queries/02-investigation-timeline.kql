@@ -1,0 +1,13 @@
+// Starter query: change the test identifier to the case under investigation.
+let TestId = "AUTH-POS-001";
+Syslog
+| where TimeGenerated >= ago(24h)
+| where SyslogMessage contains "SOC_LAB"
+| extend RunId = extract(@"test=([^\s]+)", 1, SyslogMessage)
+| where RunId == TestId
+| extend AccountName = extract(@"user=([^\s]+)", 1, SyslogMessage),
+         SourceIP = extract(@"src=([0-9.]+)", 1, SyslogMessage),
+         EventName = extract(@"event=([^\s]+)", 1, SyslogMessage),
+         IngestedAt = ingestion_time()
+| project TimeGenerated, IngestedAt, Computer, AccountName, SourceIP, EventName, RunId, SyslogMessage
+| order by TimeGenerated asc

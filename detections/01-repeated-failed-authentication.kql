@@ -1,0 +1,17 @@
+// Starter rule: LAB - Repeated Failed Authentication
+// Scheduled: every 5 min; lookback 10 min; result threshold > 0.
+// This is a lab-only check of synthetic telemetry, not a production brute-force detector.
+// Map AccountName (Account), SourceIP (IP), and Computer (Host).
+Syslog
+| where TimeGenerated >= ago(10m)
+| where SyslogMessage contains "SOC_LAB"
+| where SyslogMessage contains "event=failed_auth"
+| extend AccountName = extract(@"user=([^\s]+)", 1, SyslogMessage),
+         SourceIP = extract(@"src=([0-9.]+)", 1, SyslogMessage),
+         TestId = extract(@"test=([^\s]+)", 1, SyslogMessage)
+| where isnotempty(AccountName) and isnotempty(SourceIP) and isnotempty(TestId)
+| summarize FailedAttempts = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Computer, AccountName, SourceIP, TestId
+| where FailedAttempts >= 5
+| extend TimeGenerated = LastSeen
+| project TimeGenerated, FirstSeen, LastSeen, Computer, AccountName, SourceIP, TestId, FailedAttempts

@@ -1,0 +1,8 @@
+// Starter query: verify owned lab Syslog collection.
+// Expected: at least one PIPELINE-001 marker after the logger test; actual results pending.
+Syslog
+| where TimeGenerated >= ago(1h)
+| where SyslogMessage contains "SOC_LAB"
+| where SyslogMessage contains "test=PIPELINE-001"
+| project TimeGenerated, Computer, Facility, SeverityLevel, ProcessName, SyslogMessage
+| order by TimeGenerated desc

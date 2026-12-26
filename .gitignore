@@ -1,0 +1,17 @@
+# Never commit secrets, raw exports or VM images
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.rdp
+*.pcap
+*.pcapng
+*.evtx
+*.vdi
+*.vmdk
+*.iso
+*.log
+raw/
+private/
+secrets/

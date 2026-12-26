@@ -1,0 +1,12 @@
+// Starter rule: LAB - Simulated Privileged Access Grant
+// NRT: fixed schedule; don't add a custom TimeGenerated lookback.
+// Purely synthetic events; no real changes to accounts or permissions.
+Syslog
+| where SyslogMessage contains "SOC_LAB"
+| where SyslogMessage contains "event=privileged_access"
+| where SyslogMessage contains "action=grant"
+| extend AccountName = extract(@"user=([^\s]+)", 1, SyslogMessage),
+         GrantedRole = extract(@"role=([^\s]+)", 1, SyslogMessage),
+         TestId = extract(@"test=([^\s]+)", 1, SyslogMessage)
+| where isnotempty(AccountName) and isnotempty(TestId)
+| project TimeGenerated, Computer, AccountName, GrantedRole, TestId, SyslogMessage
