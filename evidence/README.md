@@ -40,8 +40,9 @@ See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the i
 | ID | Evidence | Status |
 | --- | --- | --- |
 | E02-01 | [Initial KQL facility/severity baseline](phase-02/01-kql-baseline-facility-severity.webp) | Reviewed / no sensitive details observed; 11 events in two groups |
+| E02-02 | [Individual authpriv record inspection](phase-02/02-kql-authpriv-event-inspection.webp) | Reviewed / no sensitive identifiers observed; expanded CRON session event |
 
-See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds one, for 25 selected screenshots in total.
+See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds two, for 26 selected screenshots in total.
 
 ## Suggested file names for later evidence:
 

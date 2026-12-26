@@ -1,0 +1,11 @@
+// INSPECT-001: observed in E02-02 on 26 December 2026.
+// Workspace: sentinel-soc-lab. Result: 15 items.
+// Expanded record: UbuntuVM, CRON, info; root cron session closed.
+// Runtime 8.418 seconds, not ingestion latency.
+Syslog
+| where TimeGenerated >= ago(1h)
+| where Computer == "UbuntuVM"
+| where Facility == "authpriv"
+| project TimeGenerated, Computer, ProcessName,
+          SeverityLevel, SyslogMessage
+| order by TimeGenerated desc
