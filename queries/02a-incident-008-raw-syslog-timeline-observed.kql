@@ -1,0 +1,11 @@
+// Observed 26 Dec 2026 in Advanced Hunting, sentinel-soc-lab.
+// Twelve raw records; query output partially visible. Not a scheduled rule evaluation.
+Syslog
+| where TimeGenerated >= ago(24h)
+| where Computer == "UbuntuVM"
+| where SyslogMessage contains "SOC_LAB"
+| where SyslogMessage contains "event=failed_auth"
+| extend TestId = extract(@"test=([^\s]+)", 1, SyslogMessage)
+| where TestId in ("AUTH-NEG-001", "AUTH-NEG-002")
+| project TimeGenerated, Computer, TestId, SyslogMessage
+| order by TimeGenerated asc

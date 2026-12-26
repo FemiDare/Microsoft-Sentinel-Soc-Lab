@@ -1,0 +1,15 @@
+// Supplied query, grouped output observed on 26 Dec 2026 in sentinel-soc-lab.
+// Screenshot shows aggregation and filtering lines 4–12; first two predicates offscreen.
+// Observed counts 3, 6, 3; fixed buckets are investigative, not scheduled run windows.
+Syslog
+| where TimeGenerated >= ago(24h)
+| where Computer == "UbuntuVM"
+| where SyslogMessage contains "SOC_LAB"
+| where SyslogMessage contains "event=failed_auth"
+| extend TestId = extract(@"test=([^\s]+)", 1, SyslogMessage)
+| where TestId in ("AUTH-NEG-001", "AUTH-NEG-002")
+| summarize EventCount = count(),
+            FirstSeen = min(TimeGenerated),
+            LastSeen = max(TimeGenerated)
+    by TestId, Window = bin(TimeGenerated, 5m)
+| order by Window asc

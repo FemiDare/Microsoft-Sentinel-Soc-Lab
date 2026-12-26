@@ -69,8 +69,12 @@ See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the i
 | E02-28 | [Incident 8 entity types](phase-02/28-incident-008-entity-types.webp) | Reviewed / Device, IP and User counts = 1 each |
 | E02-29 | [Incident 8 IP evidence](phase-02/29-incident-008-ip-evidence.webp) | Reviewed / documentation IP and Suspicious verdict, no remediation shown |
 | E02-30 | [Incident 8 actual alert result](phase-02/30-incident-008-alert-query-results.webp) | Reviewed / six attempts, generation time; partial alert ID masked, TestId not visible |
+| E02-31 | [Incident 8 expanded alert attribution](phase-02/31-incident-008-expanded-alert-attribution.webp) | Reviewed / AUTH-NEG-001, six attempts, first/last times and all entity values confirmed |
+| E02-32 | [Incident 8 raw Syslog timeline](phase-02/32-incident-008-raw-syslog-timeline.webp) | Reviewed / twelve matching raw events; first four rows visible |
+| E02-33 | [Incident 8 grouped Syslog timeline](phase-02/33-incident-008-grouped-syslog-timeline.webp) | Reviewed / independently reconciled counts 3+6+3; LastSeen clipped, first query predicates offscreen |
+| E02-34 | [Selected rule health summary](phase-02/34-scheduled-rule-health-unavailable.webp) | Reviewed / enabled rule, Analytics health and audit data unavailable; successful evaluations not established |
 
-See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds thirty, for 54 selected screenshots in total. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, and the first scheduled alert and incident.
+See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds thirty-three, for 57 selected screenshots in total. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, and the first scheduled alert and incident.
 
 ## Suggested file names for later evidence:
 
