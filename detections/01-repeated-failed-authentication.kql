@@ -1,4 +1,4 @@
-// Starter rule: LAB - Repeated Failed Authentication
+// Validated lab detection: LAB - Repeated Failed Authentication
 // Scheduled: every 5 min; lookback 10 min; result threshold > 0.
 // This is a lab-only check of synthetic telemetry, not a production brute-force detector.
 // Map AccountName (Account), SourceIP (IP), and Computer (Host).

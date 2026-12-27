@@ -5,7 +5,7 @@
 
 ## Objective
 
-Create a Microsoft Sentinel scheduled analytics rule to identify groups of at least five synthetic failed-authentication messages for the same host, account, source IP and test ID in ten minutes. Scope: personally owned lab only; no real password guessing. The [lab-only intended KQL](../detections/01-repeated-failed-authentication.kql) is the repository starter; initial screenshots exposed only part of the actual rule query; E02-99–101 and the supplied complete saved query subsequently verified matching detection logic.
+Create a Microsoft Sentinel scheduled analytics rule to identify groups of at least five synthetic failed-authentication messages for the same host, account, source IP and test ID in ten minutes. Scope: personally owned lab only; no real password guessing. The [validated lab detection KQL](../detections/01-repeated-failed-authentication.kql) matches the saved scheduled rule. Initial screenshots showed only part of the query; E02-99–101 and the complete saved query subsequently confirmed the matching detection logic.
 
 ## Observed configuration
 

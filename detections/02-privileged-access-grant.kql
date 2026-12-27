@@ -1,4 +1,4 @@
-// Starter rule: LAB - Simulated Privileged Access Grant
+// Validated lab detection: LAB - Simulated Privileged Access Grant
 // NRT: fixed schedule; don't add a custom TimeGenerated lookback.
 // Purely synthetic events; no real changes to accounts or permissions.
 Syslog
