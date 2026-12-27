@@ -1,7 +1,7 @@
 # Phase 2 — Scheduled authentication detection creation
 
 **Captured:** 26–27 December 2026  
-**Status:** RULE-SETUP-001 passed for rule creation evidence; saved five-event threshold and schedule confirmed. Initial AUTH-NEG-001 test is invalid for negative testing because of test ID reuse; clean retest passed for observed negative outcome (two successful covering windows, zero alerts, independently corroborated alert inventory); original availability at runtime not established; separate positive test pending. First scheduled Sentinel alert and associated incident observed; six failed attempts, all three mapped entities and exact TestId AUTH-NEG-001 verified. Incident 8 investigation and persisted closure verified (Benign Positive / authorized security testing); separate controlled positive outcome and complete saved query verification remain pending; SentinelHealth records confirm the named rule in the intended workspace.
+**Status:** RULE-SETUP-001 passed for rule creation evidence; saved five-event threshold and schedule confirmed. Initial AUTH-NEG-001 test is invalid for negative testing because of test ID reuse; clean retest passed for observed negative outcome (two successful covering windows, zero alerts, independently corroborated alert inventory); original availability at runtime not established; separate positive test passed (E02-64–98). First scheduled Sentinel alert and associated incident observed; six failed attempts, all three mapped entities and exact TestId AUTH-NEG-001 verified. Incident 8 investigation and persisted closure verified (Benign Positive / authorized security testing); separate controlled positive outcome passed; complete saved query verification remains pending; SentinelHealth records confirm the named rule in the intended workspace.
 
 ## Objective
 
@@ -30,7 +30,7 @@ Create a Microsoft Sentinel scheduled analytics rule to identify groups of at le
 | Custom detail | FailedAttempts = FailedAttempts |
 | Group related alerts | Toggle partially visible; final setting not established |
 | Automated response | Configuration not shown |
-| Selected workspace | Not displayed in rule screenshots; verify `sentinel-soc-lab` before testing |
+| Selected workspace | Not displayed in rule screenshots; named rule outputs and health records observed in `sentinel-soc-lab`; exact saved rule scope not fully captured |
 
 The intended query groups by host/account/IP/test ID and applies `FailedAttempts >= 5`. The rule's >0 threshold operates on matching groups, not raw events. The editor and review show the beginning of the actual query but not all lines. Subsequent saved-rule evidence (E02-18) confirms the grouping fields and the five-event predicate as persisted, though not every query line or the rule workspace. The red editor underline in the early capture is not treated as a persistent validation error: the later review reports validation passed.
 
@@ -328,11 +328,15 @@ On 27 December the operator opened Manage incident ([E02-58](../evidence/phase-0
 
 **CASE-CLOSURE-001 / CASE-AUDIT-001 / CASE-001: PASS.** See the completed [Incident 8 case report](../cases/incident-008-repeated-failed-authentication.md).
 
+## E02-64 through E02-98 — Independent positive test
+
+See the [controlled positive detection validation report](auth-pos-001-positive-detection-validation.md) for the full UTC source, alert, incident and SentinelHealth reconciliation, configuration review, troubleshooting and evidence links. AUTH-POS-001 passed: six source/cloud events, two distinct Medium alerts with mapped entities and six attempts each, two linked Sentinel incidents (IncidentNumber 2 and 3, New at capture), and two successful overlapping windows each producing one aggregate query result and one alert. The individual health-to-alert ID association was not directly joined. Complete saved query text and exact editor scope remain unverified. No closure of these new incidents is claimed.
+
 ## Remaining formal test plan
 
-1. Confirm the full saved rule query and intended rule workspace; the generated alert's expanded result confirms TestId, FirstSeen, LastSeen, six-attempt count and IP entity. Raw timeline and grouped counts reconcile twelve records (3+6+3); related-activity checks and final nine-record reconciliation in the incident-centered window are complete. The incident disposition and saved closure are documented; successful negative-test window correlation and independent alert inventory remain documented with their limitations.
-2. AUTH-NEG-002 observed negative outcome passed (E02-44–49); do not regenerate this test ID. Preserve the retrospective timestamp/ingestion-availability limitation. If an additional controlled run is needed, use a new unique test ID.
-3. Generate six synthetic `AUTH-POS-001` events under a separate test ID. Verify the six ingested records and a matching alert with expected entities, custom details and incident association.
-4. Document actual outcomes, duplicate/overlap behavior, and timings without inferring them from configuration alone. Disable the rule when no longer needed.
+1. Confirm the complete saved query and exact intended rule workspace in the editor or export. Preserve the read-only configuration, output and SentinelHealth observations already captured.
+2. AUTH-NEG-002 observed outcome passed with original ingestion-timing limitation; AUTH-POS-001 passed. Do not reuse test IDs. Assess overlapping-window behavior for possible future tuning only with fresh identifiers.
+3. If additional incident handling is performed, document actual dispositions; do not confuse Sentinel IncidentNumbers 2/3 with the previously resolved Defender Incident 8.
+4. Execute the separate NRT tests, second case, automation and cost checks. Disable unnecessary collection/rules when no longer needed.
 
 References: [Microsoft Learn — Scheduled analytics rules](https://learn.microsoft.com/azure/sentinel/detect-threats-custom), [entity mapping](https://learn.microsoft.com/en-us/azure/sentinel/map-data-fields-to-entities), [MITRE ATT&CK T1110](https://attack.mitre.org/techniques/T1110/).

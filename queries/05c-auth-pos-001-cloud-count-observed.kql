@@ -1,0 +1,13 @@
+// AUTH-POS-001 | 27 Dec 2026 | E02-77–79: 6 records and attempt set 1–6; relative period as executed.
+Syslog
+| where TimeGenerated >= ago(30m)
+| where Computer == "UbuntuVM"
+| where SyslogMessage contains "test=AUTH-POS-001"
+| extend Attempt = extract(@"attempt=(\d+)", 1,
+    SyslogMessage, typeof(int))
+| summarize
+    FailedAttempts = count(),
+    AttemptNumbers = make_set(Attempt),
+    FirstSeen = min(TimeGenerated),
+    LastSeen = max(TimeGenerated)
+    by Computer

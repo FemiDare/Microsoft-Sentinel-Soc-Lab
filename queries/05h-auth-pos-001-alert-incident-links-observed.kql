@@ -1,0 +1,21 @@
+// AUTH-POS-001 | 27 Dec 2026 | E02-89–91: keep earliest record per alert ID; latest incident snapshot; exact AlertIds join. Observed links 2 and 3.
+let PositiveAlerts =
+    SecurityAlert
+    | where TimeGenerated >= datetime(2026-12-27T08:25:00Z)
+    | where AlertName == "LAB - Repeated Failed Authentication"
+    | where ExtendedProperties contains "AUTH-POS-001"
+    | summarize arg_min(TimeGenerated, *) by SystemAlertId
+    | project AlertId = tostring(SystemAlertId),
+        AlertTime = TimeGenerated;
+let IncidentLinks =
+    SecurityIncident
+    | where TimeGenerated >= datetime(2026-12-26T00:00:00Z)
+    | summarize arg_max(TimeGenerated, *) by IncidentNumber
+    | mv-expand AlertId = AlertIds to typeof(string)
+    | project AlertId, IncidentNumber, Title,
+        Severity, Status;
+PositiveAlerts
+| join kind=leftouter (IncidentLinks) on AlertId
+| project AlertTime, IncidentNumber, Title,
+    Severity, Status
+| order by AlertTime asc

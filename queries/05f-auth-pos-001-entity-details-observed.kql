@@ -1,0 +1,16 @@
+// AUTH-POS-001 | 27 Dec 2026 | E02-84–85: parse custom detail arrays and expand entity rows; six rows are two alert triplets.
+SecurityAlert
+| where TimeGenerated >= datetime(2026-12-27T08:25:00Z)
+| where AlertName == "LAB - Repeated Failed Authentication"
+| where ExtendedProperties contains "AUTH-POS-001"
+| extend Properties = parse_json(ExtendedProperties)
+| extend Details = parse_json(tostring(Properties["Custom Details"]))
+| extend EntityList = parse_json(Entities)
+| mv-expand Entity = EntityList
+| project
+    TestID = tostring(Details.TestID),
+    FailedAttempts = tostring(Details.FailedAttempts),
+    EntityType = tostring(Entity.Type),
+    HostName = tostring(Entity.HostName),
+    AccountName = tostring(Entity.Name),
+    SourceIP = tostring(Entity.Address)

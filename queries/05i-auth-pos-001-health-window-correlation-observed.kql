@@ -1,0 +1,27 @@
+// AUTH-POS-001 | 27 Dec 2026 | E02-92–93 and E02-96–98: initial no matches; later two covering successful windows each 1 result/alert. Lower lines retained from supplied query, partly clipped in captures.
+let FirstEvent = datetime(2026-12-27T08:31:08.403293Z);
+let LastEvent = datetime(2026-12-27T08:31:13.458547Z);
+SentinelHealth
+| where TimeGenerated >= datetime(2026-12-27T08:20:00Z)
+| where SentinelResourceType == "Analytics Rule"
+| where SentinelResourceKind == "Scheduled"
+| where SentinelResourceName == "LAB - Repeated Failed Authentication"
+| where OperationName == "Scheduled analytics rule run"
+| extend
+    WindowStart = todatetime(ExtendedProperties.QueryStartTimeUTC),
+    WindowEnd = todatetime(ExtendedProperties.QueryEndTimeUTC),
+    QueryResults = toint(ExtendedProperties.QueryResultAmount),
+    AlertsGenerated = toint(ExtendedProperties.AlertsGeneratedAmount)
+| where WindowStart <= LastEvent
+    and WindowEnd >= FirstEvent
+| extend CoversAll = WindowStart <= FirstEvent
+    and WindowEnd >= LastEvent
+| project
+    TimeGenerated,
+    WindowStart,
+    WindowEnd,
+    Status,
+    CoversAll,
+    QueryResults,
+    AlertsGenerated
+| order by WindowStart asc

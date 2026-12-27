@@ -1,0 +1,9 @@
+// AUTH-POS-001 | 27 Dec 2026 | E02-65: Azure Logs pre-generation baseline; relative period as executed.
+Syslog
+| where TimeGenerated >= ago(7d)
+| where Computer == "UbuntuVM"
+| summarize
+    HostEvents = count(),
+    KnownLabEvents = countif(SyslogMessage contains "SOC_LAB"),
+    ExistingEvents = countif(SyslogMessage contains "test=AUTH-POS-001"),
+    LastSeen = max(TimeGenerated)

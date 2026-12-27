@@ -103,7 +103,43 @@ See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the i
 | E02-62 | [Persisted Resolved/Benign Positive incident and resolved alert; zero active alerts](phase-02/62-incident-resolved-overview.webp) | Reviewed / analyst identifiers masked; metadata stripped |
 | E02-63 | [Six activity records including assignment, classification, determination, resolution comment, status change and original alert link](phase-02/63-incident-resolution-audit-history.webp) | Reviewed / analyst identifiers masked; metadata stripped |
 
-See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 contains 63 selected screenshots, for 87 selected screenshots in total. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, the first scheduled alert and incident, and [completed Incident 8 investigation and closure](../cases/incident-008-repeated-failed-authentication.md).
+| E02-64 | [Defender Advanced Hunting Syslog semantic error; failed query is not an ingestion test](phase-02/64-defender-syslog-semantic-error.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-65 | [Azure Log Analytics preflight: 115 host events, 19 SOC_LAB events, zero existing AUTH-POS-001 records in 7 days](phase-02/65-auth-pos-001-preflight-baseline.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-66 | [Enabled Medium scheduled rule overview; rule GUID masked](phase-02/66-scheduled-rule-enabled-overview.webp) | Reviewed / opaque identifier mask; metadata stripped |
+| E02-67 | [Saved editor: ten-minute lookback, SOC_LAB and failed_auth filters; partial query](phase-02/67-saved-query-filters.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-68 | [Saved grouping by Computer, AccountName, SourceIP, TestId and FailedAttempts >= 5](phase-02/68-saved-query-grouping-threshold.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-69 | [Saved scheduling: every 5 minutes, 10-minute lookback, automatic start](phase-02/69-saved-query-schedule.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-70 | [Saved alert threshold > 0 and alert per returned result](phase-02/70-saved-alert-threshold-grouping.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-71 | [Incident creation enabled; grouping toggle lower portion clipped](phase-02/71-saved-incident-creation.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-72 | [Account, IP and Host entity mappings](phase-02/72-saved-entity-mapping.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-73 | [Custom details TestID and FailedAttempts](phase-02/73-saved-custom-details.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-74 | [Enabled rule inventory, Credential Access and T1110](phase-02/74-saved-rule-inventory-t1110.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-75 | [Controlled source generation: UTC time and six logger invocations](phase-02/75-auth-pos-001-source-generation.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-76 | [Local journal: six attempt values 1–6](phase-02/76-auth-pos-001-source-journal.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-77 | [Cloud count and attempt-extraction query only](phase-02/77-auth-pos-001-cloud-query.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-78 | [Cloud result: six rows, distinct attempts 1–6](phase-02/78-auth-pos-001-cloud-count.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-79 | [Expanded cloud result with precise FirstSeen and LastSeen UTC](phase-02/79-auth-pos-001-cloud-utc-detail.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-80 | [SecurityAlert inventory query only; prior results remain in grid](phase-02/80-auth-pos-001-alert-inventory-query.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-81 | [First Medium AUTH-POS-001 alert, timestamps and custom test reference](phase-02/81-auth-pos-001-first-alert.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-82 | [Initial alert-to-incident inner join query only](phase-02/82-auth-pos-001-first-incident-query.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-83 | [Sentinel IncidentNumber 2: Medium, New; creation timestamp](phase-02/83-auth-pos-001-first-incident.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-84 | [Entity/custom-details parsing query only](phase-02/84-auth-pos-001-entity-detail-query.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-85 | [Two triplets of mapped account/IP/host rows; both custom detail arrays; subscription URL masked](phase-02/85-auth-pos-001-entity-detail-results.webp) | Reviewed / opaque identifier mask; metadata stripped |
+| E02-86 | [Alert deduplication query by SystemAlertId only](phase-02/86-auth-pos-001-alert-dedup-query.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-87 | [Two distinct alert groups, one record per ID, three entities per group](phase-02/87-auth-pos-001-distinct-alert-results.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-88 | [First alert expanded: exact timestamp, one record, three entities](phase-02/88-auth-pos-001-first-alert-expanded.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-89 | [Both alert-to-incident left-outer join query only](phase-02/89-auth-pos-001-alert-incident-link-query.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-90 | [Two alert IDs linked to distinct Sentinel IncidentNumbers 2 and 3; both Medium/New](phase-02/90-auth-pos-001-alert-incident-links.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-91 | [Second alert time and incident link expanded](phase-02/91-auth-pos-001-second-incident-expanded.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-92 | [SentinelHealth coverage query only; prior results remain in grid](phase-02/92-auth-pos-001-health-window-query.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-93 | [Initial coverage query no matching records in specified range](phase-02/93-auth-pos-001-health-no-match-initial.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-94 | [Broader SentinelHealth query only](phase-02/94-auth-pos-001-broader-health-query.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-95 | [Eight visible successful older runs; zero results/alerts; latest window predates test](phase-02/95-auth-pos-001-broader-health-results.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+| E02-96 | [Coverage query rerun; subscription/resource URL masked](phase-02/96-auth-pos-001-health-window-rerun.webp) | Reviewed / opaque identifier mask; metadata stripped |
+| E02-97 | [First expanded successful covering window: one result, one alert; partial subscription URL masked](phase-02/97-auth-pos-001-first-health-window-success.webp) | Reviewed / opaque identifier mask; metadata stripped |
+| E02-98 | [Second expanded successful covering window: one result, one alert](phase-02/98-auth-pos-001-second-health-window-success.webp) | Reviewed / no sensitive identifiers observed; metadata stripped |
+
+See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 contains 98 selected screenshots, for 122 selected screenshots in total. See [controlled positive detection validation](../docs/auth-pos-001-positive-detection-validation.md) for E02-64–98. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, the first scheduled alert and incident, and [completed Incident 8 investigation and closure](../cases/incident-008-repeated-failed-authentication.md).
 
 ## Suggested file names for later evidence:
 

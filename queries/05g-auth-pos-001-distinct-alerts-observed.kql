@@ -1,0 +1,22 @@
+// AUTH-POS-001 | 27 Dec 2026 | E02-86–88: two groups by SystemAlertId with one record each; IDs intentionally not projected.
+SecurityAlert
+| where TimeGenerated >= datetime(2026-12-27T08:25:00Z)
+| where AlertName == "LAB - Repeated Failed Authentication"
+| where ExtendedProperties contains "AUTH-POS-001"
+| summarize
+    AlertRecords = count(),
+    FirstRecord = min(TimeGenerated),
+    LastRecord = max(TimeGenerated),
+    arg_max(TimeGenerated, Entities, ExtendedProperties)
+    by SystemAlertId
+| extend EntityCount = array_length(parse_json(Entities))
+| extend Properties = parse_json(ExtendedProperties)
+| extend Details = parse_json(tostring(Properties["Custom Details"]))
+| project
+    AlertRecords,
+    FirstRecord,
+    LastRecord,
+    EntityCount,
+    TestID = tostring(Details.TestID),
+    FailedAttempts = tostring(Details.FailedAttempts)
+| order by FirstRecord asc

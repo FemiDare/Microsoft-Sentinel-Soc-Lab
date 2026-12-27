@@ -1,0 +1,13 @@
+// AUTH-POS-001 | 27 Dec 2026 | E02-80–81: first alert observed; later inventory/dedup detects both. String match is not structural extraction.
+SecurityAlert
+| where TimeGenerated >= datetime(2026-12-27T08:25:00Z)
+| where AlertName == "LAB - Repeated Failed Authentication"
+| extend TestReference = case(
+    ExtendedProperties contains "AUTH-POS-001", "AUTH-POS-001",
+    ExtendedProperties contains "AUTH-NEG-001", "AUTH-NEG-001",
+    ExtendedProperties contains "AUTH-NEG-002", "AUTH-NEG-002",
+    "Test ID not found"
+)
+| project TimeGenerated, AlertName, AlertSeverity,
+    TestReference, StartTime, EndTime
+| order by TimeGenerated asc

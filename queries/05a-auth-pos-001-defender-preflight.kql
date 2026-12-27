@@ -1,0 +1,6 @@
+// AUTH-POS-001 | 27 Dec 2026 | E02-64: query failed in Defender Advanced Hunting (Syslog unresolved). Use intended Azure Logs context; no detection/ingestion conclusion from the error.
+Syslog
+| where TimeGenerated >= ago(7d)
+| where Computer == "UbuntuVM"
+| where SyslogMessage contains "test=AUTH-POS-001"
+| summarize ExistingEvents = count()

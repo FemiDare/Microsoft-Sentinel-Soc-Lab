@@ -1,0 +1,16 @@
+// AUTH-POS-001 | 27 Dec 2026 | E02-82–83: initial inner join observed Sentinel IncidentNumber 2; not a Defender display number.
+let PositiveAlerts =
+    SecurityAlert
+    | where TimeGenerated >= datetime(2026-12-27T08:25:00Z)
+    | where AlertName == "LAB - Repeated Failed Authentication"
+    | where ExtendedProperties contains "AUTH-POS-001"
+    | distinct AlertId = tostring(SystemAlertId);
+SecurityIncident
+| where TimeGenerated >= datetime(2026-12-26T00:00:00Z)
+| summarize arg_max(TimeGenerated, *) by IncidentNumber
+| mv-expand AlertId = AlertIds to typeof(string)
+| join kind=inner (PositiveAlerts) on AlertId
+| project IncidentNumber, Title, Severity, Status,
+    CreatedTime, LastModifiedTime
+| distinct IncidentNumber, Title, Severity, Status,
+    CreatedTime, LastModifiedTime

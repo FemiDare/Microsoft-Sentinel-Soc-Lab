@@ -1,0 +1,14 @@
+// AUTH-POS-001 | 27 Dec 2026 | E02-94–95: initial broader history shows older successful windows, not test coverage; relative period as executed.
+SentinelHealth
+| where TimeGenerated >= ago(48h)
+| where SentinelResourceName == "LAB - Repeated Failed Authentication"
+| where OperationName == "Scheduled analytics rule run"
+| project
+    TimeGenerated,
+    Status,
+    WindowStart = todatetime(ExtendedProperties.QueryStartTimeUTC),
+    WindowEnd = todatetime(ExtendedProperties.QueryEndTimeUTC),
+    QueryResults = toint(ExtendedProperties.QueryResultAmount),
+    AlertsGenerated = toint(ExtendedProperties.AlertsGeneratedAmount)
+| order by TimeGenerated desc
+| take 10
