@@ -1,0 +1,17 @@
+// Actual rule-run query from the lab screenshots.
+// PlaybookRunId is a runtime identifier; mask its value in any exported result.
+SentinelHealth
+| where TimeGenerated >= datetime(2026-12-27T17:10:00Z)
+| where OperationName == "Automation rule run"
+| where SentinelResourceName in~ (
+    "LAB - Tag New Detection Incidents",
+    "LAB - Run Incident Triage Playbook"
+)
+| extend P = parse_json(ExtendedProperties)
+| project TimeGenerated, SentinelResourceName, Status,
+    IncidentNumber = tostring(P.IncidentNumber),
+    TriggeredWhen = tostring(P.TriggeredWhen),
+    SuccessfulActions = toint(P.ActionsTriggeredSuccessfully),
+    TotalActions = toint(P.TotalActions),
+    PlaybookRunId = tostring(P.TriggeredPlaybooks[0].RunId)
+| order by TimeGenerated desc

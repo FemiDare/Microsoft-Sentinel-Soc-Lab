@@ -247,6 +247,53 @@ See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed qu
 
 See [NRT detection and runtime validation](../docs/phase-03-nrt-detection.md), [Defender unified RBAC troubleshooting](../docs/defender-unified-rbac-troubleshooting.md), and [CASE-002 investigation and closure](../cases/incident-011-privileged-access-grant.md).
 
+
+## Phase 4 — SOAR (curated final review set)
+
+| ID | Artifact | Review preparation |
+| --- | --- | --- |
+| E04-R01 | [Tag rule incident-created trigger and scope](phase-04/E04-R01-tag-trigger.webp) | Selected; metadata stripped |
+| E04-R02 | [Tag rule action and order 1 (creation view)](phase-04/E04-R02-tag-action.webp) | Selected; metadata stripped |
+| E04-R03 | [Playbook rule incident-created trigger and scope](phase-04/E04-R03-playbook-trigger.webp) | Selected; metadata stripped |
+| E04-R04 | [Playbook action and order 2](phase-04/E04-R04-playbook-action.webp) | Selected; opaque mask; metadata stripped |
+| E04-R05 | [Both automation rules in enabled inventory](phase-04/E04-R05-rule-inventory.webp) | Selected; metadata stripped |
+| E04-R06 | [Unique test marker preflight: zero results](phase-04/E04-R06-preflight-zero.webp) | Selected; metadata stripped |
+| E04-R07 | [Matching synthetic Syslog event and ingestion time](phase-04/E04-R07-syslog-marker.webp) | Selected; metadata stripped |
+| E04-R08 | [High alert and unique test ID custom details](phase-04/E04-R08-alert-details.webp) | Selected; opaque mask; metadata stripped |
+| E04-R09 | [Exact alert join to incident 6 / 13 with expected tag](phase-04/E04-R09-incident-link.webp) | Selected; metadata stripped |
+| E04-R10 | [Defender incident graph showing lab entities](phase-04/E04-R10-incident-graph.webp) | Selected; metadata stripped |
+| E04-R11 | [Triage comment attributed to the playbook](phase-04/E04-R11-triage-comment.webp) | Selected; metadata stripped |
+| E04-R12 | [Successful Logic App trigger and comment action](phase-04/E04-R12-logic-app-run.webp) | Selected; metadata stripped |
+| E04-R13 | [Playbook rule health: successful action](phase-04/E04-R13-playbook-health.webp) | Selected; opaque mask; metadata stripped |
+| E04-R14 | [Tag rule health: successful action](phase-04/E04-R14-tag-health.webp) | Selected; metadata stripped |
+| E04-R15 | [Defender activity details: completed automated rule](phase-04/E04-R15-automation-activity.webp) | Selected; metadata stripped |
+| E04-R16 | [Independent final incident state and closure](phase-04/E04-R16-final-closure.webp) | Selected; metadata stripped |
+
+## Phase 5 — Cost governance and telemetry pause
+
+| ID | Artifact | Review preparation |
+| --- | --- | --- |
+| E05-01 | [DCR inventory](phase-05/E05-01-dcr-inventory.webp) | Selected; opaque mask; metadata stripped |
+| E05-02 | [Linux Syslog source and workspace destination](phase-05/E05-02-dcr-source.webp) | Selected; metadata stripped |
+| E05-03 | [AUTH and AUTHPRIV configured at INFO](phase-05/E05-03-saved-facilities.webp) | Selected; metadata stripped |
+| E05-04 | [Other visible facilities configured at None](phase-05/E05-04-other-facilities.webp) | Selected; metadata stripped |
+| E05-05 | [DCR destination workspace and region](phase-05/E05-05-dcr-destination.webp) | Selected; metadata stripped |
+| E05-10 | [Budget thresholds 50%, 80%, 100%](phase-05/E05-10-budget-thresholds.webp) | Selected; metadata stripped |
+| E05-11 | [Saved monthly budget $5 and evaluated spend](phase-05/E05-11-budget-saved.webp) | Selected; metadata stripped |
+| E05-11b | [Saved budget alert configuration](phase-05/E05-11b-saved-alerts.webp) | Selected; opaque mask; metadata stripped |
+| E05-09 | [Cost analysis and monthly budget display](phase-05/E05-09-cost-analysis.webp) | Selected; metadata stripped |
+| E05-12 | [Five latest UbuntuVM records before shutdown](phase-05/E05-12-telemetry-baseline.webp) | Selected; metadata stripped |
+| E05-13 | [UbuntuVM Powered Off](phase-05/E05-13-vm-off.webp) | Selected; metadata stripped |
+| E05-14 | [Host UTC checkpoint after shutdown](phase-05/E05-14-utc-checkpoint.webp) | Selected; metadata stripped |
+| E05-15 | [Initial check: zero events and arrivals after checkpoint](phase-05/E05-15-initial-stop-result.webp) | Selected; metadata stripped |
+| E05-16a | [Final observation query including verification time](phase-05/E05-16a-final-stop-query.webp) | Selected; metadata stripped |
+| E05-16b | Final expanded observation result (16.42 minutes, zero events/arrivals) | Not packaged; source screenshot transfer incomplete. No substitute image. |
+| E05-08 | DCR resource association view | Not packaged; source screenshot transfer incomplete. No substitute image. |
+| E05-07 | Workspace usage chart | Not packaged; source screenshot transfer incomplete. No substitute image. |
+| E05-06 | Initial cost review | Not packaged; source screenshot transfer incomplete. No substitute image. |
+
+The new evidence is a curated selection, not all source images. Opaque masks were applied where indicated; metadata was removed. Review these and the historical Git repository independently before publication. See [SOAR validation](../docs/phase-04-soar-validation.md) and [cost governance](../docs/phase-05-cost-governance.md).
+
 ## Suggested file names for later evidence:
 
 | ID | Artifact |

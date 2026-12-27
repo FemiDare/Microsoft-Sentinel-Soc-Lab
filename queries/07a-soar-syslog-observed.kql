@@ -1,0 +1,12 @@
+// SOAR-POS-001 preflight (run by itself before generating a new marker)
+Syslog
+| where TimeGenerated >= ago(7d)
+| where SyslogMessage contains "test=SOAR-POS-001"
+| summarize ExistingEvents = count()
+
+// Post-test verification (run separately during the original test window)
+Syslog
+| where TimeGenerated >= ago(30m)
+| where SyslogMessage contains "test=SOAR-POS-001"
+| extend IngestedAt = ingestion_time()
+| project TimeGenerated, IngestedAt, Computer, Facility, SeverityLevel, SyslogMessage

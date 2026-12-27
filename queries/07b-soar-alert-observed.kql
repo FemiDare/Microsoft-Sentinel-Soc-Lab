@@ -1,0 +1,11 @@
+SecurityAlert
+| where TimeGenerated >= ago(1h)
+| where AlertName == "LAB - Simulated Privileged Access Grant"
+| where ExtendedProperties contains "SOAR-POS-001"
+| summarize arg_min(TimeGenerated, *) by SystemAlertId
+| extend Props = parse_json(ExtendedProperties)
+| extend CustomDetails = parse_json(tostring(Props["Custom Details"]))
+| project AlertTime = TimeGenerated,
+    SystemAlertId, AlertName, AlertSeverity,
+    TestID = CustomDetails["TestID"],
+    GrantedRole = CustomDetails["GrantedRole"]

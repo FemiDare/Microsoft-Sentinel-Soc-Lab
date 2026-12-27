@@ -1,0 +1,7 @@
+SecurityIncident
+| where TimeGenerated >= datetime(2026-12-27T17:10:00Z)
+| where IncidentNumber == 6
+| summarize arg_max(TimeGenerated, *)
+| extend HasExpectedTag = tostring(Labels) contains "SOC-LAB-AUTOMATED"
+| project IncidentNumber, ProviderIncidentId, Title, Severity, Status, Classification,
+    ClassificationReason, HasExpectedTag, CreatedTime, ClosedTime, LastModifiedTime

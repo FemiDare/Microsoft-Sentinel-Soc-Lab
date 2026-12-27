@@ -1,0 +1,16 @@
+// Actual checkpoint from the Windows host; replace for a future test.
+// ObservationMinutes changes when rerun. The evidence was collected at 18:29:26.1319214Z.
+let StopTime = datetime(2026-12-27T18:13:01Z);
+Syslog
+| where TimeGenerated >= StopTime - 1d
+| where Computer =~ "UbuntuVM"
+| extend IngestedAt = ingestion_time()
+| summarize
+    LatestEvent = max(TimeGenerated),
+    LatestIngestion = max(IngestedAt),
+    EventsAfterStop = countif(TimeGenerated >= StopTime),
+    ArrivalsAfterStop = countif(IngestedAt >= StopTime)
+| extend
+    ShutdownTime = StopTime,
+    VerifiedAt = now(),
+    ObservationMinutes = round((now() - StopTime) / 1m, 2)

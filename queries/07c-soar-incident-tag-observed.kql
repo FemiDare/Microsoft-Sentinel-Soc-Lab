@@ -1,0 +1,17 @@
+let TestAlerts =
+    SecurityAlert
+    | where TimeGenerated >= ago(1h)
+    | where AlertName == "LAB - Simulated Privileged Access Grant"
+    | where ExtendedProperties contains "SOAR-POS-001"
+    | summarize arg_min(TimeGenerated, *) by SystemAlertId
+    | project AlertId = tostring(SystemAlertId), AlertTime = TimeGenerated;
+let IncidentLinks =
+    SecurityIncident
+    | where TimeGenerated >= ago(24h)
+    | summarize arg_max(TimeGenerated, *) by IncidentNumber
+    | mv-expand AlertId = AlertIds to typeof(string)
+    | project AlertId, IncidentNumber, ProviderIncidentId, Title, Severity, Status, CreatedTime, Labels;
+TestAlerts
+| join kind=leftouter IncidentLinks on AlertId
+| project AlertTime, IncidentNumber, ProviderIncidentId, Title, Severity, Status, CreatedTime,
+    HasExpectedTag = tostring(Labels) contains "SOC-LAB-AUTOMATED"

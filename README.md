@@ -1,123 +1,120 @@
 # Microsoft Sentinel SOC Lab
 
-**Status: In development — Phase 1 telemetry pipeline verified; Phase 2 scheduled detection validated; Phase 3 NRT detection and two documented SOC cases complete. 18 of 23 evidence-based completion criteria met (78.3%); scoped incident automation, saved facility verification, cost controls/cleanup and final review remain pending.**
+**Personal defensive security lab · Microsoft Sentinel SIEM/SOAR · Completed technical validation: 27 December 2026**
 
-A hands-on defensive security project covering Microsoft Sentinel telemetry onboarding, Kusto Query Language (KQL), detection engineering, incident triage, investigation, and response automation in a personally owned lab.
+A reproducible, evidence-led SOC workflow built on a personally owned Ubuntu virtual machine. This project demonstrates Linux log onboarding, KQL investigation, detection engineering, incident triage, benign security-testing classification, automated enrichment and cost governance. All attacks are simulated as labeled log messages; no real compromise or privilege grant was performed.
 
-## Project objectives
+## Results at a glance
 
-- Ingest Linux Syslog through Azure Arc, the Azure Monitor Agent (AMA), and a data collection rule (DCR).
-- Validate telemetry and develop scheduled and near-real-time analytics rules.
-- Generate benign, clearly labeled synthetic authentication and privilege-related test events.
-- Investigate Sentinel incidents, including entities, evidence, timelines, and closure.
-- Configure an incident-scoped automation rule and evaluate an optional non-destructive Logic Apps playbook.
-- Document actual results, limitations, and cost controls.
+| Capability | Observed outcome |
+| --- | --- |
+| Telemetry onboarding | UbuntuVM → Azure Arc / AMA → scoped Linux Syslog DCR → Log Analytics |
+| Scheduled detection | Repeated failed authentication; clean 3-event negative test produced no observed alert; 6-event positive test produced 2 distinct Medium alerts across overlapping evaluation windows |
+| Near-real-time detection | Simulated privileged access grant; 1 review event → no matching alert; 1 grant event → 1 High alert |
+| Incident investigation | CASE-001 and CASE-002 investigated and closed as expected security testing; CASE-003 validates SOAR and analyst closure |
+| SOAR | Fresh SOAR-POS-001 event linked to Sentinel incident #6 / Defender #13; both incident-created automation rules succeeded, tag applied and Logic App added triage comment |
+| Cost governance | USD 5 monthly budget, actual-cost email thresholds at 50%, 80%, 100%; VM powered off, 0 new Syslog events and 0 new arrivals during 16.42-minute verification |
 
-## Planned architecture
+**Scope:** one personal lab, observed test results only. Timing is measured from recorded UTC fields, not a guaranteed service SLA. Duplicate alerts from overlapping scheduled windows are disclosed rather than suppressed in the reported results.
+
+## Architecture
 
 ```mermaid
-flowchart LR
-  A["Local Linux VM (VirtualBox)"] --> B["Syslog daemon"]
-  B --> C["Azure Monitor Agent"]
-  D["Azure Arc"] -. "Management" .-> C
-  E["Data Collection Rule"] -. "Facilities and severity" .-> C
-  C --> F["Log Analytics workspace: Syslog"]
-  F --> G["Microsoft Sentinel analytics rules"]
-  G --> H["Alerts and incidents"]
-  H --> I["SOC investigation and scoped automation"]
+flowchart TD
+  subgraph HOME["Personal VirtualBox lab"]
+    VM["UbuntuVM: synthetic logger + routine auth logs"] --> SYS["Syslog / rsyslog"]
+    SYS --> AMA["Azure Monitor Agent"]
+  end
+  ARC["Azure Arc: identity / management"] -.-> AMA
+  DCR["Ubuntu-VM-DCR: auth + authpriv at INFO"] -.-> AMA
+  AMA --> LAW["Log Analytics: sentinel-soc-lab / Syslog"]
+  LAW --> SCHED["Scheduled KQL: failed authentication"]
+  LAW --> NRT["NRT KQL: simulated privileged grant"]
+  SCHED --> INC["Microsoft Sentinel alert + incident"]
+  NRT --> INC
+  INC --> TAG["Scoped automation: add lab tag"]
+  INC --> PB["Scoped automation: run triage playbook"]
+  PB --> COMMENT["Azure Logic App: add analyst triage guidance"]
+  TAG --> TRIAGE["Defender portal: investigate, classify, resolve"]
+  COMMENT --> TRIAGE
+  INC --> HEALTH["SecurityAlert / SecurityIncident / SentinelHealth"]
+  LAW -.-> COST["Azure Cost Management: budget / usage review"]
+  VM -.-> PAUSE["Powered off: verified no new VM telemetry"]
 ```
 
-## Current implementation milestone — 27 December 2026
+## Implementation and validation
 
-Configured the Central India resource group, onboarded the Ubuntu VirtualBox VM to Azure Arc, confirmed the local AMA service is running, deployed the Log Analytics workspace, and activated Microsoft Sentinel. Installed the Syslog solution, deployed `Ubuntu-VM-DCR` in Central India, and verified the Arc machine association and `sentinel-soc-lab` destination in Azure Monitor. The Python invocation error was resolved with Python 3.12.3, and the Rsyslog forwarder script reported a successful restart and installation. The AzureMonitorLinuxAgent extension shows Succeeded (version 1.46.0; automatic upgrades enabled). The DCR edit captures show AUTH and AUTHPRIV set to INFO after adjustment. A synthetic `PIPELINE-001` event was generated locally and one matching Syslog record was retrieved in Advanced Hunting with `sentinel-soc-lab` selected. The expanded result confirms UbuntuVM, authpriv, warning, and the complete synthetic marker. This resolves the earlier workspace-scope discrepancy for PIPELINE-001. Saved facility settings, connector-status refresh, and cost controls remain to be checked.
+| Phase | Documentation | Outcome |
+| --- | --- | --- |
+| 1 | [Environment setup](docs/phase-01-environment-setup.md) | Arc, AMA, Syslog, DCR, workspace verification |
+| 2 | [KQL baseline](docs/phase-02-kql-baseline.md) · [Scheduled rule](docs/phase-02-scheduled-detection.md) · [Positive validation](docs/auth-pos-001-positive-detection-validation.md) | Detection logic, source/cloud count reconciliation and rule runtime checks |
+| 3 | [NRT detection](docs/phase-03-nrt-detection.md) · [Defender RBAC troubleshooting](docs/defender-unified-rbac-troubleshooting.md) | Separate controlled positive/negative cases; portal access recovery |
+| 4 | [SOAR implementation and validation](docs/phase-04-soar-validation.md) | Tag and Logic App workflow verified against the same fresh incident |
+| 5 | [Cost governance and cleanup](docs/phase-05-cost-governance.md) | Saved cost controls and documented shutdown verification |
 
-The initial one-hour KQL baseline returned 11 Syslog events for UbuntuVM in `sentinel-soc-lab`: 10 authpriv informational records and one authpriv warning. This confirms available authentication-facility telemetry, not a long-term baseline or detection result. A subsequent one-hour query restricted to authpriv returned 15 records, including an expanded informational CRON session-closure event for root. The sample illustrates routine scheduled activity and is not evidence of an attack. In preliminary test `AUTH-PRE-001`, three simulated failed-authentication events were generated and confirmed locally; Advanced Hunting returned three matching records with `sentinel-soc-lab` selected. Count reconciliation passed; a subsequent aggregation verified account `lab-user`, documentation IP `192.0.2.23`, test ID `AUTH-PRE-001`, and distinct attempts 1, 2 and 3. The cloud group contains three records, matching the three local attempt identifiers; full individual message equality was not independently checked. The `LAB - Repeated Failed Authentication` scheduled rule passed wizard validation and the inventory shows one enabled medium-severity rule. Configuration screenshots confirm the MITRE ATT&CK Credential Access/T1110 mapping, three entity mappings, custom details, 5-minute interval, 10-minute lookback, alert threshold > 0, per-result alert grouping, suppression off and incident creation enabled. A subsequent saved-rule view confirms the full rule name, enabled status, five-minute frequency, ten-minute period, grouping fields and `FailedAttempts >= 5`. At that stage the full persisted query and actual rule workspace scope were not confirmed; the subsequent E02-99–105 review verified both. Initial `AUTH-NEG-001` testing was contaminated by reusing the test ID: two three-event batches occurred within four minutes, and the intended workspace returned six events with distinct attempt values [1,2,3]. This was not a valid below-threshold negative test. Fresh `AUTH-NEG-002` generated three local records (attempts 1–3) and returned three matching cloud records in `sentinel-soc-lab` with the same distinct attempt values. The ingestion check passed; successful window correlation and alert inventory were subsequently verified as described below. The Defender portal subsequently shows one Medium alert and associated incident (local incident number 8) from the scheduled Sentinel rule, with host UbuntuVM and account lab-user visible. The incident graph and evidence tab subsequently confirm the mapped documentation IP 192.0.2.23, and the alert's related query result shows six failed attempts. Portal-displayed activity, alert and incident creation times are 18:29:51, 18:39:51 and 18:39:52, respectively (display time zone not shown). The expanded alert result directly confirms TestId=AUTH-NEG-001, FailedAttempts=6, FirstSeen=18:26:07, LastSeen=18:29:51 and SourceIP=192.0.2.23 (portal display time zone not shown). This confirms the repeated test generated incident 8; it does not establish absence of an alert for the clean AUTH-NEG-002 test. A 24-hour raw Syslog query for AUTH-NEG-001 and AUTH-NEG-002 returned 12 matching records in the intended workspace, consistent with the known source batches. A subsequent five-minute aggregation independently confirms the three observed groups: AUTH-NEG-001 initial 3 and later 6, AUTH-NEG-002 3 (12/12 total). This is count reconciliation for these specific test records, not a guarantee of global delivery reliability or proof of any scheduled evaluation. The selected rule's health summary initially reported no Analytics health and audit data; Rule runs preview initially showed no records and a stated 90-minute post-completion delay. The operator subsequently reported enabling health/audit monitoring (configuration not independently inspected). On 27 December, the preview showed four successful system-triggered runs five minutes apart, with displayed execution times 18:09:24 through 18:24:24 on 26 December. One selected run's SentinelHealth details confirmed rule identity, successful execution with no alert, five-minute frequency, ten-minute period and AlertPerRow. A separate 48-hour health-history KQL query returned 18 records; six visible rows show Success and zero query results. The latest expanded health record (TimeGenerated 21:04:25 as displayed) shows a 19:24:24–19:34:24 query window, zero results and zero alerts. This is a later window than the clean AUTH-NEG-002 event's displayed FirstSeen 18:36:40; neither this row nor the earlier four-run preview confirms that test's evaluation. A subsequent cross-table correlation of Syslog and SentinelHealth retrieved two successful evaluation windows covering all three AUTH-NEG-002 event timestamps (displayed 18:29:24–18:39:24 and 18:34:24–18:44:24 on 26 December). Both expanded rows show QueryResults=0 and AlertsGenerated=0. Availability of records at actual evaluation time is not proven by the historical join alone. The operator reported one alert visible in the Alerts page. Independent 48-hour SecurityAlert inventory returned exactly one matching row, Medium, TestReference=AUTH-NEG-001 (string presence in ExtendedProperties), displayed TimeGenerated 18:39:30 and StartTime/EndTime 18:29:51. No matching AUTH-NEG-002 alert was observed. AUTH-NEG-002 passed for observed negative behavior with the ingestion-timing limitation noted; do not claim proof of raw input count at historical execution. The formal separate positive test subsequently passed (see below).
+## Detection engineering
 
-[Read the Phase 1 implementation and evidence](docs/phase-01-environment-setup.md) · [Phase 2 KQL baseline](docs/phase-02-kql-baseline.md) · [Troubleshooting register](docs/troubleshooting.md)
+- [Scheduled rule KQL](detections/01-repeated-failed-authentication.kql): threshold ≥5 in a ten-minute lookback, five-minute evaluation interval, Medium severity, account/host/IP entities and T1110 lab mapping.
+- [NRT rule KQL](detections/02-privileged-access-grant.kql): simulated grant action, High severity, account and host entities, TestID/GrantedRole custom details and T1098 lab mapping.
+- [Query index and observed results](docs/query-index.md): telemetry, validation, timeline, health, automation and cleanup.
+- [Full validation log](docs/validation-log.md): expected vs. actual results, limitations and evidence.
 
-On 27 December the related-activity investigation used a 40-minute relative Syslog window centered on the last AUTH-NEG-001 event (10 minutes before, 30 minutes after). Five visible authentication candidates had CRON-session prefixes; one expanded root session was consistent with routine scheduled activity. The follow-on keyword query returned nine rows, and a separate aggregation including an optional process-name filter reconciled all nine into six AUTH-NEG-001 and three AUTH-NEG-002 records, with no Requires Review group. This is scoped to available telemetry and filters, not an exhaustive endpoint compromise assessment. Incident 8 was assigned, classified as informational expected activity/security testing, and verified as Resolved/Benign Positive with zero active alerts and the associated alert Resolved at displayed 27 Dec 11:34 AM. Its activity history records assignment, classification, determination, resolution comment and status changes plus the original alert link. No actual account compromise or containment action was established; the known source records were synthetic logger messages. At that milestone one written lab case was complete; the second case was subsequently completed in Phase 3.
+| Test | Input | Observed decision |
+| --- | --- | --- |
+| PIPELINE-001 | 1 synthetic marker | 1 matching Syslog record |
+| AUTH-PRE-001 | 3 labeled failed-auth events | 3 matching records; attempts 1–3 |
+| AUTH-NEG-001 | Reused ID across batches | Invalid negative test; 6-event group triggered the expected threshold |
+| AUTH-NEG-002 | Fresh 3-event batch | No matching alert observed; two covering health windows returned 0 results / 0 alerts |
+| AUTH-POS-001 | 6 labeled failed-auth events | 2 distinct Medium alerts, each linked to an incident; overlapping windows explain duplication |
+| PRIV-NEG-001 | 1 review event | No matching alert observed |
+| PRIV-POS-001 | 1 grant event | 1 High alert; exact alert–incident link |
+| SOAR-POS-001 | 1 grant event, unique test ID | 1 High alert; native tag, playbook invocation, successful Logic App run and comment verified |
 
-On 27 December, separate test **AUTH-POS-001 passed**. A Defender Advanced Hunting Syslog semantic error was bypassed by querying the intended Azure Logs workspace (preflight found 115 host records, 19 lab records, zero existing test matches over seven days). Reopened rule settings corroborate the five-attempt threshold, five-minute frequency, ten-minute lookback, aggregate result threshold >0, alert per result, incident creation, custom details, mappings and T1110. Six local synthetic events reconciled with six cloud records and attempt values 1–6 (08:31:08.403293Z–08:31:13.458547Z). Two distinct Medium SecurityAlert IDs each have one record, six attempts, and three entities; exact AlertIds joins link Sentinel IncidentNumber 2 and 3 (both New at the Phase 2 capture; Phase 3 subsequently corroborated Defender display IDs 9 and 10). Two successful SentinelHealth windows cover all six events, each returning one aggregate result and one alert. This is consistent with the overlapping 5-minute/10-minute schedule, not twelve original failures. The individual health/alert ID association is not directly joined. The subsequent E02-99–105 review verified complete saved query logic and exact rule identity/workspace. No new incident closure is claimed. [Positive validation report](docs/auth-pos-001-positive-detection-validation.md).
+Historical health-window joins cannot establish precisely which records were available at the actual evaluation time. No global ingestion reliability claim is made.
 
-The subsequent read-only review of the scheduled rule confirmed the complete saved query matches the repository KQL after removing comments and normalizing whitespace. In Azure Logs, an identity query first compared the private rule identifier with a placeholder (WorkspaceMatch=true, RuleIdMatch=false); after inserting the exact saved rule ID locally, both matches returned true for the intended workspace, with 61 matching SentinelHealth records all Success in the rolling 48-hour query. These are record counts, not deduplicated executions or a guarantee of future health. The query and proof are sanitized; see [E02-99–105](docs/phase-02-scheduled-detection.md#e02-99-through-e02-105--complete-saved-query-exact-rule-identity-and-workspace-verification). The clean negative test's original ingestion-timing limitation remains unchanged. Scheduled detection verification is complete; Phase 3 subsequently verified NRT detection as described below.
+## SOC case investigations
 
-### Phase 3 — NRT detection and CASE-002 (27 December 2026)
+| Case | Incident | Disposition |
+| --- | --- | --- |
+| [CASE-001: repeated failed authentication](cases/incident-008-repeated-failed-authentication.md) | Sentinel #1 / Defender #8 | Benign Positive — expected synthetic test |
+| [CASE-002: simulated privileged grant](cases/incident-011-privileged-access-grant.md) | Sentinel #4 / Defender #11 | Closed / BenignPositive / SuspiciousButExpected |
+| [CASE-003: automated triage](cases/incident-013-automated-triage.md) | Sentinel #6 / Defender #13 | Closed / BenignPositive / SuspiciousButExpected |
 
-Created and enabled `LAB - Simulated Privileged Access Grant` (High, NRT, Persistence/T1098), with host/account entities, TestID and GrantedRole custom details, per-event alerts, incident creation enabled and no automation. Seven-day baseline: 191 UbuntuVM events, 25 SOC_LAB, zero prior test matches. Negative `PRIV-NEG-001`: one local/cloud review event, no matching alert. Positive `PRIV-POS-001`: one local/cloud grant event, one distinct High alert, lab-admin and UbuntuVM, role admin. The exact alert-ID join linked Sentinel #4 / Microsoft XDR #11. Source-to-alert 174.18 seconds; source-to-incident 182.86 seconds (observed UTC field differences, not SLA).
+Two additional scheduled-positive incidents were New at the documented capture; there is no assertion they were subsequently closed. No account disablement, IP blocking, or real privilege change was performed.
 
-Initial NRT health records were unavailable; subsequent identity verification confirmed intended workspace and exact saved rule, 36 health records all Success, zero Failure. Reported windows covered approximate ingestion times: negative Success/0 results/0 alerts; positive Success/1 result/1 alert. Health record timestamps were about 90 minutes after reported window ends; no direct per-run alert-ID join or guaranteed logging latency. The controlled tests passed in the observed scope; the synthetic logger messages never granted real privileges.
+## SOAR performance (SOAR-POS-001)
 
-Investigated a Defender visibility/RBAC and session issue, configured a scoped custom SOC responder role, recovered access, and verified actual incident management. The existing operator retained broad privileges; least-privilege effective access has not been independently proven. CASE-002: assigned, investigated, commented, classified as expected security testing, resolved in Defender with associated alert resolved and six audit entries, independently confirmed as Closed / BenignPositive / SuspiciousButExpected in Sentinel at 2026-12-27T13:46:30.5054788Z. No containment or real privilege changes. Phase 3 inventory also reconciled earlier Sentinel #1 → XDR #8 (Closed), #2 → #9 and #3 → #10 (New at capture). No additional closure is claimed.
+| Milestone | UTC (27 Dec 2026) | Observed elapsed time from source |
+| --- | --- | ---: |
+| Syslog source event | 17:11:04.669 | — |
+| Ingested | 17:12:28.391 | 83.72 s |
+| High alert | 17:14:40.385 | 215.72 s |
+| Incident created | 17:14:53.143 | 228.47 s |
+| Tag automation health Success | 17:15:07.917 | 243.25 s |
+| Playbook automation health Success | 17:15:23.916 | 259.25 s |
+| Analyst closure | 17:34:12.425 | 1,387.76 s |
 
-[Phase 3 validation and query index](docs/phase-03-nrt-detection.md) · [CASE-002](cases/incident-011-privileged-access-grant.md) · [Defender unified RBAC troubleshooting](docs/defender-unified-rbac-troubleshooting.md) · [E03-01–88](evidence/README.md#phase-3--nrt-detection-and-case-002).
+Logic App run history: **Succeeded, 4.97 seconds**. The two automation health records each report 1/1 successful actions and TriggeredWhen=Created. The portal's comment details label the comment trigger Manual; the separate automation activity and run ID corroborate automatic playbook invocation, not a manual-only process.
 
-## Documentation and starter artifacts
+## Evidence and reproducibility
 
-| Artifact | Purpose |
-| --- | --- |
-| [Execution guide](docs/execution-guide.md) | Step-by-step implementation and documentation |
-| [Validation log](docs/validation-log.md) | Expected and actual test results |
-| [Telemetry query](queries/01-telemetry-validation.kql) | Confirm collection |
-| [Observed PIPELINE-001 query](queries/01a-pipeline-001-observed.kql) | Verified query returning one matching record in the intended workspace |
-| [Observed KQL baseline](queries/01b-kql-baseline-observed.kql) | Verified one-hour count by facility and severity |
-| [Observed authpriv inspection](queries/01c-authpriv-inspection-observed.kql) | Verified query for individual authentication-facility records |
-| [Observed preliminary authentication query](queries/01d-auth-pre-001-observed.kql) | Three matching synthetic records retrieved in the intended workspace |
-| [Observed entity extraction and aggregation](queries/01e-auth-pre-001-entity-extraction-observed.kql) | Validated host/account/IP/test ID extraction and attempt-number reconciliation |
-| [Investigation timeline](queries/02-investigation-timeline.kql) | Correlate evidence by test ID |
-| [Scheduled detection](detections/01-repeated-failed-authentication.kql) | Lab-only intended repeated failed-authentication query; initial runtime attribution and separate positive outcome verified; complete saved query and intended workspace verified |
-| [Scheduled rule creation and testing](docs/phase-02-scheduled-detection.md) | Observed wizard, saved threshold, repeated-test finding and retest plan |
-| [Observed AUTH-NEG-001 aggregation](queries/01f-auth-neg-001-observed.kql) | Six ingested records after test ID reuse; negative test invalidated |
-| [Observed AUTH-NEG-002 aggregation](queries/01g-auth-neg-002-observed.kql) | Three matching ingested events in clean retest; observed negative outcome passed |
-| [NRT detection](detections/02-privileged-access-grant.kql) | Saved NRT lab rule verified; positive and negative test outcomes passed |
-| [Incident report template](cases/incident-report-template.md) | Repeatable SOC case documentation |
-| [Incident 8 investigation (resolved)](cases/incident-008-repeated-failed-authentication.md) | Alert attribution, timelines, related activity, Benign Positive closure and audit trail verified |
-| [Observed incident raw Syslog timeline](queries/02a-incident-008-raw-syslog-timeline-observed.kql) | Twelve raw records across both test identifiers, 24-hour lookback |
-| [Grouped incident timeline](queries/02b-incident-008-batch-reconciliation.kql) | Five-minute groups reconcile 3 + 6 + 3 records |
-| [Observed scheduled rule health history](queries/03a-scheduled-rule-health-history-observed.kql) | Eighteen health records; query windows, result counts and alert counts for correlation |
-| [Observed negative-test window correlation](queries/03b-auth-neg-002-window-correlation-observed.kql) | Two successful overlapping windows; both expanded results confirm zero query results and alerts |
-| [Observed SecurityAlert inventory](queries/03c-security-alert-inventory-observed.kql) | One matching Medium AUTH-NEG-001 alert; no matching AUTH-NEG-002 alert in the queried scope |
-| [Observed successful-authentication investigation](queries/04a-incident-008-successful-authentication-observed.kql) | Five CRON-session-prefix results; one expanded root session |
-| [Observed follow-on activity](queries/04b-incident-008-follow-on-activity-observed.kql) | Nine matching records; visible synthetic events |
-| [Observed final reconciliation](queries/04c-incident-008-final-reconciliation-observed.kql) | Six plus three expected synthetic events; no Requires Review group in scope |
-| [Controlled positive detection validation](docs/auth-pos-001-positive-detection-validation.md) | Source/cloud count, rule configuration, alert and incident links, and actual execution-window correlation |
-| [Scheduled rule identity and workspace query](queries/05k-scheduled-rule-identity-workspace-observed.kql) | Sanitized observed identity comparison, workspace match and 61/61 successful health records |
-| [Phase 3 NRT detection and KQL query index](docs/phase-03-nrt-detection.md) | Rule settings, raw ingestion, distinct alerts, exact incident join, identity and runtime validation |
-| [CASE-002 — Incident 11](cases/incident-011-privileged-access-grant.md) | High alert investigated and closed as expected security testing; associated alert and independent Sentinel closure verified |
-| [Defender unified RBAC troubleshooting](docs/defender-unified-rbac-troubleshooting.md) | Documented access recovery and scoped custom responder role; limitations |
-| [Evidence guide](evidence/README.md) | Capture and sanitize screenshots and outputs |
+- [Selected screenshot index](evidence/README.md) — selected source screenshots, opaque masks where appropriate, metadata removed on newly prepared images.
+- [Implementation guide](docs/execution-guide.md) — reusable steps; distinguish expected outcomes from recorded ones.
+- [Troubleshooting register](docs/troubleshooting.md) — notable issues and resolutions.
+- [Detailed implementation history through Phase 3](docs/implementation-history-through-phase-03.md) — preserves the previous README's substantive evidence trail.
 
-## Completion criteria
+## Status and acceptance
 
-- [x] Confirm local Linux VM, Azure Arc connectivity and local AMA service status.
-- [x] Verify AzureMonitorLinuxAgent extension provisioning.
-- [ ] Verify lab cost controls.
-- [x] Verify DCR deployment, machine association and target workspace.
-- [ ] Verify saved Syslog facilities/severity.
-- [x] Generate a benign local marker and retrieve a matching Syslog record in a cloud query.
-- [x] Verify the matching record with the intended workspace (`sentinel-soc-lab`) selected in Advanced Hunting.
-- [x] Run an initial KQL baseline by facility and severity for UbuntuVM.
-- [x] Inspect individual authentication-facility records and interpret a sampled CRON event.
-- [x] Generate preliminary synthetic failed-authentication telemetry and verify matching count in Sentinel.
-- [x] Extract account, source IP, test ID and distinct attempt numbers from synthetic Syslog messages.
-- [x] Create a scheduled authentication analytics rule and confirm wizard validation and enabled rule inventory.
-- [x] Confirm the saved five-event threshold and rule interval/lookback.
-- [x] Verify the complete saved query and intended rule workspace; obtain an isolated negative retest and positive test with successful rule evaluation and matching alert/incident evidence.
-- [x] Validate NRT detection with a separate synthetic test.
-- [x] Observe the first scheduled alert and associated incident with host and account entities.
-- [x] Verify source IP mapping and inspect the alert's own six-event result and incident timeline.
-- [x] Confirm alert attribution to AUTH-NEG-001 in the expanded query result.
-- [x] Complete the formal detection tests.
-- [x] Complete at least two written lab case investigations.
-- [ ] Demonstrate a scoped incident automation rule.
-- [ ] Review costs, stop unnecessary collection, and sanitize evidence.
-- [ ] Review all claims and publish the repository and links only after completion.
+Technical validation completed. The final two housekeeping criteria are gated by owner review of selected sanitized evidence, restoration of the missing final shutdown-result screenshot, and publication approval. See [publication checklist](docs/publication-checklist.md).
 
-## Integrity and safety
+## Integrity and limitations
 
-All tests are confined to personally owned or explicitly authorized resources. Synthetic records use the marker `SOC_LAB` and do not represent a real attack, real compromise, or professional SOC employment. Never publish employer data, tokens, credentials, subscription or tenant identifiers, account details, or unsanitized logs.
-
-Starter templates must be verified against lab telemetry before being described as validated. Queries labeled observed record the actual test logic (private rule IDs replaced with placeholders where applicable).
+- All testing used personally owned, authorized resources with clearly labeled synthetic messages (`SOC_LAB`). These are lab projects, not professional SOC employment or evidence of actual compromise.
+- This is a single-host, small-scale environment, not a production deployment or enterprise threat-detection benchmark.
+- A custom SOC responder role was configured in troubleshooting, but effective least-privilege access was not independently demonstrated.
+- Cost Analysis did not report a consolidated actual cost. Budget evaluated spend was $0.00 at capture, not proof that all charges were zero. The budget alerts do not automatically stop charges.
+- Preserve credentials, personal accounts, tenant/subscription IDs, private endpoints and raw logs outside public Git. Keep only selected sanitized evidence.
 
 ## Author
 
-Oluwafemi Dare-Ode — [GitHub profile](https://github.com/FemiDare) | [LinkedIn](https://www.linkedin.com/in/oluwafemi-dare-ode-95168244/)
+Oluwafemi Dare-Ode — [GitHub profile](https://github.com/FemiDare) · [LinkedIn](https://www.linkedin.com/in/oluwafemi-dare-ode-95168244/)
