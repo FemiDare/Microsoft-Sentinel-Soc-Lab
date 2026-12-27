@@ -1,0 +1,16 @@
+// Observed 27 December 2026, sentinel-soc-lab; returned 18 health records.
+// Relative lookback is not a fixed historical replay. No unique resource identifiers projected.
+SentinelHealth
+| where TimeGenerated >= ago(48h)
+| where SentinelResourceType == "Analytics Rule"
+| where SentinelResourceKind == "Scheduled"
+| where SentinelResourceName == "LAB - Repeated Failed Authentication"
+| where OperationName == "Scheduled analytics rule run"
+| project TimeGenerated,
+    Status,
+    QueryStartUTC = todatetime(ExtendedProperties.QueryStartTimeUTC),
+    QueryEndUTC = todatetime(ExtendedProperties.QueryEndTimeUTC),
+    QueryResults = toint(ExtendedProperties.QueryResultAmount),
+    AlertsGenerated = toint(ExtendedProperties.AlertsGeneratedAmount),
+    Description
+| order by TimeGenerated desc

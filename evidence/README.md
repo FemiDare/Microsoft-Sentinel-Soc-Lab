@@ -61,7 +61,7 @@ See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the i
 | E02-20 | [Repeated AUTH-NEG-001 batches](phase-02/20-auth-neg-001-repeated-source.webp) | Reviewed / two later batches using same test ID, lab aliases and documentation IP |
 | E02-21 | [AUTH-NEG-001 cloud aggregation](phase-02/21-auth-neg-001-cloud-count.webp) | Reviewed / six events, distinct attempt set [1,2,3]; not a clean negative test |
 | E02-22 | [AUTH-NEG-002 source journal](phase-02/22-auth-neg-002-source.webp) | Reviewed / three clean retest events with unique test ID, lab aliases and documentation IP |
-| E02-23 | [AUTH-NEG-002 cloud aggregation](phase-02/23-auth-neg-002-cloud-count.webp) | Reviewed / three events, distinct attempts [1,2,3]; detection outcome pending |
+| E02-23 | [AUTH-NEG-002 cloud aggregation](phase-02/23-auth-neg-002-cloud-count.webp) | Reviewed / three events, distinct attempts [1,2,3]; observed detection outcome subsequently corroborated |
 | E02-24 | [First scheduled incident and alert association](phase-02/24-scheduled-first-incident.webp) | Reviewed / one visible incident, local incident number 8, Medium |
 | E02-25 | [First scheduled alert details](phase-02/25-scheduled-first-alert-details.webp) | Reviewed / unique alert ID masked; scheduled Sentinel source, host and account visible |
 | E02-26 | [First scheduled alert inventory](phase-02/26-scheduled-first-alert-inventory.webp) | Reviewed / one visible Medium New alert, Credential Access |
@@ -73,6 +73,21 @@ See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the i
 | E02-32 | [Incident 8 raw Syslog timeline](phase-02/32-incident-008-raw-syslog-timeline.webp) | Reviewed / twelve matching raw events; first four rows visible |
 | E02-33 | [Incident 8 grouped Syslog timeline](phase-02/33-incident-008-grouped-syslog-timeline.webp) | Reviewed / independently reconciled counts 3+6+3; LastSeen clipped, first query predicates offscreen |
 | E02-34 | [Selected rule health summary](phase-02/34-scheduled-rule-health-unavailable.webp) | Reviewed / enabled rule, Analytics health and audit data unavailable; successful evaluations not established |
+| E02-35 | [scheduled rule runs preview delay](phase-02/35-scheduled-rule-runs-preview-delay.webp) | Reviewed / Rule run preview delay / no records initially |
+| E02-36 | [scheduled rule runs success](phase-02/36-scheduled-rule-runs-success.webp) | Reviewed / Four successful system-triggered runs; five-minute spacing |
+| E02-37 | [rule run detail generated query](phase-02/37-rule-run-detail-generated-query.webp) | Reviewed / Generated SentinelHealth query; masked rule and correlation IDs |
+| E02-38 | [rule run detail success no alert](phase-02/38-rule-run-detail-success-no-alert.webp) | Reviewed / Selected run success and no-alert outcome; masked resource path and rule ID |
+| E02-39 | [rule run detail reason and kind](phase-02/39-rule-run-detail-reason-and-kind.webp) | Reviewed / Reason and kind; masked workspace/record/rule IDs and clipped properties |
+| E02-40 | [rule run detail runtime settings](phase-02/40-rule-run-detail-runtime-settings.webp) | Reviewed / Runtime configuration; masked record and rule IDs |
+| E02-41 | [scheduled health history query](phase-02/41-scheduled-health-history-query.webp) | Reviewed / 48-hour health history query; 18 records |
+| E02-42 | [scheduled health history results](phase-02/42-scheduled-health-history-results.webp) | Reviewed / Visible successful query windows; six rows with zero results |
+| E02-43 | [scheduled health history expanded run](phase-02/43-scheduled-health-history-expanded-run.webp) | Reviewed / Expanded later run: zero results and alerts |
+| E02-44 | [auth neg 002 window correlation query](phase-02/44-auth-neg-002-window-correlation-query.webp) | Reviewed / correlation query, lower lines offscreen |
+| E02-45 | [auth neg 002 overlapping windows](phase-02/45-auth-neg-002-overlapping-windows.webp) | Reviewed / two successful overlapping windows and three test events |
+| E02-46 | [auth neg 002 first window outcome](phase-02/46-auth-neg-002-first-window-outcome.webp) | Reviewed / first expanded window zero query results and alerts |
+| E02-47 | [Second overlapping window outcome](phase-02/47-auth-neg-002-second-window-outcome.webp) | Reviewed / successful run, exact bounds, three retrospective events, zero results and alerts |
+| E02-48 | [SecurityAlert inventory query](phase-02/48-security-alert-inventory-query.webp) | Reviewed / complete query while running, no identifiers projected |
+| E02-49 | [SecurityAlert inventory result](phase-02/49-security-alert-inventory-result.webp) | Reviewed / one Medium AUTH-NEG-001 row; no AUTH-NEG-002 matching alert in scope |
 
 See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds thirty-three, for 57 selected screenshots in total. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, and the first scheduled alert and incident.
 

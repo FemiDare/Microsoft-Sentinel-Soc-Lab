@@ -1,0 +1,14 @@
+// Observed on 27 December 2026; intended workspace; 1 matching alert record.
+// TestReference is a string match in ExtendedProperties, not a structured field extraction.
+SecurityAlert
+| where TimeGenerated >= ago(48h)
+| where AlertName == "LAB - Repeated Failed Authentication"
+| extend TestReference = case(
+    ExtendedProperties contains "AUTH-NEG-001"
+        and ExtendedProperties contains "AUTH-NEG-002", "Both test IDs",
+    ExtendedProperties contains "AUTH-NEG-001", "AUTH-NEG-001",
+    ExtendedProperties contains "AUTH-NEG-002", "AUTH-NEG-002",
+    "Test ID not found")
+| project TimeGenerated, AlertName, AlertSeverity,
+          TestReference, StartTime, EndTime
+| order by TimeGenerated asc

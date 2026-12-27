@@ -1,7 +1,7 @@
 # Phase 2 — Scheduled authentication detection creation
 
 **Captured:** 26 December 2026  
-**Status:** RULE-SETUP-001 passed for rule creation evidence; saved five-event threshold and schedule confirmed. Initial AUTH-NEG-001 test is invalid for negative testing because of test ID reuse; clean retest ingestion passed; negative detection outcome and positive test pending. First scheduled Sentinel alert and associated incident observed; six failed attempts, all three mapped entities and exact TestId AUTH-NEG-001 verified. Complete saved query and exact rule workspace, run-level evidence, and controlled positive/negative outcomes remain to be verified.
+**Status:** RULE-SETUP-001 passed for rule creation evidence; saved five-event threshold and schedule confirmed. Initial AUTH-NEG-001 test is invalid for negative testing because of test ID reuse; clean retest passed for observed negative outcome (two successful covering windows, zero alerts, independently corroborated alert inventory); original availability at runtime not established; separate positive test pending. First scheduled Sentinel alert and associated incident observed; six failed attempts, all three mapped entities and exact TestId AUTH-NEG-001 verified. The complete saved query, separate controlled positive outcome and final incident investigation remain to be verified; subsequent SentinelHealth records confirm the named rule in the intended workspace.
 
 ## Objective
 
@@ -126,7 +126,7 @@ The [observed Advanced Hunting query](../queries/01g-auth-neg-002-observed.kql),
 
 ![Clean retest cloud aggregation](../evidence/phase-02/23-auth-neg-002-cloud-count.webp)
 
-**AUTH-NEG-002: PASS for ingestion count and distinct attempt reconciliation; negative detection outcome PENDING.** Three records are below the intended threshold of five; confirm successful scheduled evaluations covering the ingested events and no matching alert with the AUTH-NEG-002 test identifier. An alert for AUTH-NEG-001 does not invalidate AUTH-NEG-002. No evaluation covering this specific test or alert with its test identifier is shown yet. Two screenshots retained with original pixels and metadata stripped; no sensitive identifiers observed.
+**AUTH-NEG-002: PASS for ingestion count and distinct attempt reconciliation.** Three records are below the intended threshold of five. At this capture, execution and alert inventory were not yet verified; E02-44–49 subsequently support the observed negative outcome. An alert for AUTH-NEG-001 does not invalidate AUTH-NEG-002. Two screenshots retained with original pixels and metadata stripped; no sensitive identifiers observed.
 
 ## E02-24 to E02-26 — First scheduled detection and associated incident
 
@@ -138,7 +138,7 @@ On 26 December 2026, the supplied Defender portal captures show an incident name
 
 ![First alert inventory](../evidence/phase-02/26-scheduled-first-alert-inventory.webp)
 
-**RULE-OUTPUT-001: PASS (alert and incident existence; visible host/account entities).** This confirms a live scheduled rule generated an alert and an associated incident, not merely a successful query validation. The preceding AUTH-NEG-001 six-record group is a plausible trigger. Subsequent evidence confirms the actual count, IP mapping and exact test ID (E02-31). AUTH-NEG-002 remains pending for a valid negative detection test; AUTH-POS-001 remains pending. Do not classify, close, or infer a real attack from this synthetic-lab alert before identifying the underlying test.
+**RULE-OUTPUT-001: PASS (alert and incident existence; visible host/account entities).** This confirms a live scheduled rule generated an alert and an associated incident, not merely a successful query validation. The preceding AUTH-NEG-001 six-record group is a plausible trigger. Subsequent evidence confirms the actual count, IP mapping and exact test ID (E02-31). AUTH-NEG-002 outcome was unverified at this capture and subsequently validated (E02-44–49); AUTH-POS-001 remains pending. Do not classify, close, or infer a real attack from this synthetic-lab alert before identifying the underlying test.
 
 Three screenshots retained. Unique alert identifier masked on the details screenshot; incident number retained as local case context. Other content preserved, metadata stripped.
 
@@ -156,7 +156,7 @@ The alert's Related events > Query results shows one aggregated row: UbuntuVM, l
 
 ![Alert's actual query result and generation time](../evidence/phase-02/30-incident-008-alert-query-results.webp)
 
-**RULE-OUTPUT-002: PASS (six-record alert result, entity mapping and displayed incident timeline).** Strong correlation with AUTH-NEG-001: identical entity values, six records, and 18:29:51 displayed activity matching the later source batch's 14:29:51 modulo a four-hour display offset. Exact time zones not shown; E02-31 subsequently directly confirms TestId. Successful evaluations covering AUTH-NEG-002 and separate AUTH-POS-001 still pending. See the [in-progress case investigation](../cases/incident-008-repeated-failed-authentication.md). Four captures retained; partial unique alert ID masked in E02-30, other pixels preserved and metadata stripped.
+**RULE-OUTPUT-002: PASS (six-record alert result, entity mapping and displayed incident timeline).** Strong correlation with AUTH-NEG-001: identical entity values, six records, and 18:29:51 displayed activity matching the later source batch's 14:29:51 modulo a four-hour display offset. Exact time zones not shown; E02-31 subsequently directly confirms TestId. Successful windows covering AUTH-NEG-002 were subsequently verified (E02-44–47); separate AUTH-POS-001 remains pending. See the [in-progress case investigation](../cases/incident-008-repeated-failed-authentication.md). Four captures retained; partial unique alert ID masked in E02-30, other pixels preserved and metadata stripped.
 
 ## E02-31 — Exact alert attribution
 
@@ -164,7 +164,7 @@ The expanded Related events query result of the alert confirms Computer=UbuntuVM
 
 ![Expanded query result confirms alert TestId and source IP](../evidence/phase-02/31-incident-008-expanded-alert-attribution.webp)
 
-**RULE-ATTRIBUTION-001: PASS.** The scheduled detection generated the alert and incident 8 for the repeated AUTH-NEG-001 test, an unintended above-threshold condition, not for AUTH-NEG-002. This supports positive threshold behavior on actual lab telemetry; it does not replace the planned controlled AUTH-POS-001 test, nor establish that no other alert matched AUTH-NEG-002. Negative detection validation remains pending. Screenshot pixels preserved and metadata stripped; no sensitive identifiers observed.
+**RULE-ATTRIBUTION-001: PASS.** The scheduled detection generated the alert and incident 8 for the repeated AUTH-NEG-001 test, an unintended above-threshold condition, not for AUTH-NEG-002. This supports positive threshold behavior on actual lab telemetry; it does not replace the planned controlled AUTH-POS-001 test, nor establish that no other alert matched AUTH-NEG-002. Subsequent E02-44–49 support the clean negative outcome. Screenshot pixels preserved and metadata stripped; no sensitive identifiers observed.
 
 ## E02-32 — Raw event reconstruction
 
@@ -187,7 +187,7 @@ Advanced Hunting with `sentinel-soc-lab` selected returned three grouped rows in
 
 ![Grouped timeline of both test identifiers](../evidence/phase-02/33-incident-008-grouped-syslog-timeline.webp)
 
-**BATCH-RECON-001: PASS.** Batch-level counts independently agree with source journals (3+6+3) and the raw-query total of 12. This is test-specific count reconciliation, not full message equality, a measure of ingestion latency or overall delivery reliability. Fixed five-minute buckets are for investigation; they are not a reconstruction of the scheduled rule's actual ten-minute evaluation windows. AUTH-NEG-002 remains below threshold, but absence of an alert and successful evaluation of its data are not yet independently verified. Screenshot pixels preserved and metadata stripped.
+**BATCH-RECON-001: PASS.** Batch-level counts independently agree with source journals (3+6+3) and the raw-query total of 12. This is test-specific count reconciliation, not full message equality, a measure of ingestion latency or overall delivery reliability. Fixed five-minute buckets are for investigation; they are not a reconstruction of the scheduled rule's actual ten-minute evaluation windows. AUTH-NEG-002 was below threshold; at this capture, rule evaluation and alert absence were not yet verified (see subsequent E02-44–49). Screenshot pixels preserved and metadata stripped.
 
 ## E02-34 — Analytics health and audit visibility limitation
 
@@ -195,12 +195,94 @@ The selected custom scheduled rule remains Enabled and Medium severity. Its heal
 
 ![Selected rule health summary showing unavailable Analytics health and audit data](../evidence/phase-02/34-scheduled-rule-health-unavailable.webp)
 
-**RULE-HEALTH-001: BLOCKED (health visibility).** The screenshot establishes missing health/audit data, not zero failed executions or successful runs. The Rule runs (Preview) control is visible; its results have not been inspected in this evidence. No new diagnostics were enabled. Historical count and threshold evidence for AUTH-NEG-002 remains valid, but scheduled evaluation and absence of a matching alert remain unverified. Preserve the monitoring limitation and inspect available rule runs or alert records without changing diagnostic settings. Screenshot pixels preserved and metadata stripped.
+**RULE-HEALTH-001: BLOCKED (health visibility).** The screenshot establishes missing health/audit data, not zero failed executions or successful runs. The Rule runs (Preview) control is visible; its results have not been inspected in this evidence. At this capture no new diagnostics had been enabled; the operator later reported enabling monitoring. At this stage scheduled evaluation and absence of a matching alert were unverified (see subsequent E02-44–49). Preserve the monitoring limitation and inspect available rule runs or alert records without changing diagnostic settings. Screenshot pixels preserved and metadata stripped.
+
+## E02-35 and E02-36 — Rule runs preview
+
+On 26 December the selected rule's Rule runs (Preview) pane showed no records and indicated a 90-minute display delay after a run completes. No individual outcomes were visible. The operator later reported enabling health and audit monitoring; the saved diagnostic configuration was not independently inspected. On 27 December the Rule runs panel (Last 7 days) showed four system-triggered, System-created Success rows on 26 December at displayed execution times 18:09:24, 18:14:24, 18:19:24 and 18:24:24, exactly five minutes apart. The rule name is not repeated in the pane; the association is based on the preceding selected-rule workflow. Query bounds and counts were not visible. The latest displayed execution precedes the clean test's displayed FirstSeen 18:36:40; no clean-negative evaluation is established.
+
+![Initial preview and display delay](../evidence/phase-02/35-scheduled-rule-runs-preview-delay.webp)
+
+![Four successful system-triggered records](../evidence/phase-02/36-scheduled-rule-runs-success.webp)
+
+**RULE-RUNS-001: initially unavailable. RULE-RUNS-002: PASS (visible success and cadence).** No claim is made about all runs or absence of other alerts.
+
+## E02-37 through E02-40 — Selected run health details
+
+View full details for the displayed 18:24:24 run opened an Advanced Hunting query against SentinelHealth in the intended workspace. It filters resource type Analytics Rule, kind Scheduled, RuleId and CorrelationId and orders TimeGenerated ascending. The query returned one record in 1.726 seconds (query duration). The record confirms operation Scheduled analytics rule run, name LAB - Repeated Failed Authentication, status Success, description/reason indicating no alert because the alert generation threshold was not met, five-minute QueryFrequency, ten-minute QueryPeriod and AlertPerRow. The alert-generation result threshold (0 with greater-than comparison configured) is distinct from the detection's five-event group threshold. Actual query window, result count and alert count were not visible.
+
+![Generated detail query (identifiers masked)](../evidence/phase-02/37-rule-run-detail-generated-query.webp)
+
+![Selected run success and no-alert outcome (identifiers masked)](../evidence/phase-02/38-rule-run-detail-success-no-alert.webp)
+
+![Reason and kind (identifiers masked)](../evidence/phase-02/39-rule-run-detail-reason-and-kind.webp)
+
+![Runtime settings (identifiers masked)](../evidence/phase-02/40-rule-run-detail-runtime-settings.webp)
+
+**RULE-RUN-DETAIL-001: PASS (selected rule identity, no-alert outcome and runtime settings).** Unique rule/correlation/record/workspace IDs, subscription/resource path and clipped identifier-containing fields masked with opaque redactions. Remaining evidence pixels retained and metadata stripped. This run has not been correlated to AUTH-NEG-002.
+
+## E02-41 through E02-43 — All-run health history
+
+The [observed health history query](../queries/03a-scheduled-rule-health-history-observed.kql) ran in Advanced Hunting with the intended workspace selected, retrieving 18 matching SentinelHealth records (48-hour lookback, runtime 6.793 seconds). The editor shows a schema loading error, but the results are present. The cause of the editor warning is not independently established. The six visible rows are Success with QueryResults=0 and displayed query windows ending 19:34:24, 19:29:24, 19:24:24, 19:19:24, 19:14:24 and 19:09:24 on 26 December; each has a ten-minute window. Remaining twelve rows are not visible. Expanded latest row: TimeGenerated 21:04:25, QueryStartUTC 19:24:24, QueryEndUTC 19:34:24, Status Success, QueryResults=0, AlertsGenerated=0 (as displayed). Displayed TimeGenerated is 90 min 1 sec after QueryEndUTC; this is a health-record timestamp difference, not measured execution or ingestion latency. The portal time zone is not shown even though the field names contain UTC.
+
+![Health history query and eighteen results](../evidence/phase-02/41-scheduled-health-history-query.webp)
+
+![Visible recent successful query windows](../evidence/phase-02/42-scheduled-health-history-results.webp)
+
+![Expanded latest zero-result and zero-alert record](../evidence/phase-02/43-scheduled-health-history-expanded-run.webp)
+
+**RULE-HEALTH-HISTORY-001: PASS (retrieval and visible outcomes).** The expanded window is later than the clean test's displayed FirstSeen 18:36:40, so it does not establish that test's negative outcome. Do not infer the remaining twelve rows' statuses from the visible six. Correlate actual Syslog datetime values to query bounds in KQL, inspect the result and alert counts of the overlapping windows, and check matching alerts. Screenshots E02-35/36/41/42/43 had no visible sensitive identifiers; original pixels retained and metadata stripped.
+
+## E02-44 through E02-46 — Negative-test window correlation
+
+The [observed cross-table KQL query](../queries/03b-auth-neg-002-window-correlation-observed.kql) correlated the retrospective three-event AUTH-NEG-002 Syslog group against SentinelHealth query-window datetime bounds in the intended workspace using a 48-hour lookback. E02-44 shows the first 21 query lines (remaining lines offscreen; full query is the supplied text). The editor schema-loading warning persists, but the result grid contains two matching rows; query runtime 4.184 seconds.
+
+![Correlation query (lower lines offscreen)](../evidence/phase-02/44-auth-neg-002-window-correlation-query.webp)
+
+![Two overlapping successful windows](../evidence/phase-02/45-auth-neg-002-overlapping-windows.webp)
+
+![Expanded first window counts](../evidence/phase-02/46-auth-neg-002-first-window-outcome.webp)
+
+| Displayed window on 26 Dec 2026 | Status | TestEvents | CoversAll | QueryResults | AlertsGenerated |
+| --- | --- | ---: | --- | ---: | ---: |
+| 18:29:24–18:39:24 | Success | 3 | true | 0 | 0 |
+| 18:34:24–18:44:24 | Success | 3 | true | 0 | 0 |
+
+**AUTH-NEG-COVERAGE-001: PASS (retrospective event-timestamp coverage and successful execution).** The health rows establish two successful runs with windows containing all three raw event timestamps. Both windows returned no qualifying results and generated no alerts; the second expanded result (E02-47) confirms its exact start time and counts. TestEvents is the retrospective Syslog count joined to each health row, not the actual evaluation's raw input count. The join cannot prove the records had arrived at execution time; verify ingestion timing if available and inspect the matching alert inventory. E02-48–49 subsequently corroborate the observed negative outcome; original record availability is not established. No sensitive unique identifiers observed; screenshots preserved with metadata stripped.
+
+## E02-47 — Confirm second overlapping window outcome
+
+The second expanded correlation row shows displayed 26 December window 18:34:24–18:44:24, Status=Success, TestEvents=3, CoversAll=true, QueryResults=0, AlertsGenerated=0. This independently resolves the previously clipped start time and counts in E02-45.
+
+![Second successful overlapping window, zero results and alerts](../evidence/phase-02/47-auth-neg-002-second-window-outcome.webp)
+
+**AUTH-NEG-RUN-OUTCOME-001: PASS (both correlated executions zero results and alerts).** The negative test is supported by two success records and both zero-alert outcomes. Availability of all three records when the original queries ran remains unverified; the independent SecurityAlert inventory subsequently corroborated the outcome (E02-48–49). Original pixels retained; metadata stripped.
+
+## E02-48 and E02-49 — Independent SecurityAlert inventory and negative test result
+
+The operator reported one alert visible in the Alerts page. The [observed SecurityAlert query](../queries/03c-security-alert-inventory-observed.kql) independently retrieved exactly one matching record in Advanced Hunting, intended workspace, 48-hour lookback and exact rule name, with query runtime 23.849 seconds. The TestReference expression checks for the two test-ID strings in ExtendedProperties without projecting the full property bag. It is a scoped string-match check, not raw field equality.
+
+![SecurityAlert inventory query while running](../evidence/phase-02/48-security-alert-inventory-query.webp)
+
+![Expanded matching SecurityAlert result](../evidence/phase-02/49-security-alert-inventory-result.webp)
+
+| Field | Observed |
+| --- | --- |
+| Count | 1 |
+| AlertName | LAB - Repeated Failed Authentication |
+| AlertSeverity | Medium |
+| TestReference | AUTH-NEG-001 |
+| TimeGenerated (displayed) | 26 Dec 2026 18:39:30 |
+| StartTime / EndTime (displayed) | 26 Dec 2026 18:29:51 / 18:29:51 |
+
+The SecurityAlert TimeGenerated differs from the Defender alert's displayed Generated on field (18:39:51); they are distinct recorded fields, not a basis for inferred processing delay or exact UTC conversion. The single alert attribution is consistent with E02-31. StartTime/EndTime match the aggregated detection result's TimeGenerated=LastSeen; they do not represent the complete six-event span.
+
+**AUTH-NEG-002: PASS (observed negative outcome, with limitation).** Three matching records and distinct attempts; two successful health-query windows encompassing the three retrospective event timestamps, each zero qualifying results and zero alerts; independent rule-scoped SecurityAlert inventory found only the known AUTH-NEG-001 alert. No AUTH-NEG-002 alert was observed in this queried scope. The join does not independently prove original raw input count or timely availability of all events at execution time. Do not claim an exhaustive tenant-wide absence or perfect detection reliability. No need to repeat AUTH-NEG-002. Both screenshots preserved with metadata stripped; no sensitive unique identifiers observed.
 
 ## Remaining formal test plan
 
-1. Confirm the full saved rule query and intended rule workspace; the generated alert's expanded result confirms TestId, FirstSeen, LastSeen, six-attempt count and IP entity. Raw timeline and grouped counts now reconcile twelve records (3+6+3); investigate related activity and scope. Inspect successful scheduled evaluations and correlate with the correct test ID and window.
-2. AUTH-NEG-002 has three verified ingested records and distinct attempts; do not regenerate this test ID. Confirm successful evaluations covering the ingested events and no matching alert/incident; record the E02-34 health visibility limitation if rule-run evidence remains unavailable, and distinguish a historical replay or alert inventory observation from proof of a successful scheduled execution. If a rerun is required, use a new unique test ID.
+1. Confirm the full saved rule query and intended rule workspace; the generated alert's expanded result confirms TestId, FirstSeen, LastSeen, six-attempt count and IP entity. Raw timeline and grouped counts now reconcile twelve records (3+6+3); investigate related activity and scope. Successful negative-test window correlation and independent alert inventory are documented; complete related-activity checking before formal incident disposition.
+2. AUTH-NEG-002 observed negative outcome passed (E02-44–49); do not regenerate this test ID. Preserve the retrospective timestamp/ingestion-availability limitation. If an additional controlled run is needed, use a new unique test ID.
 3. Generate six synthetic `AUTH-POS-001` events under a separate test ID. Verify the six ingested records and a matching alert with expected entities, custom details and incident association.
 4. Document actual outcomes, duplicate/overlap behavior, and timings without inferring them from configuration alone. Disable the rule when no longer needed.
 
