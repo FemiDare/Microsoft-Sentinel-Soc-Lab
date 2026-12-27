@@ -1,17 +1,25 @@
-# Never commit secrets, raw exports or VM images
+# Lab repository exclusions: credentials, private data, and raw artifacts
+
+# Credentials and connection files
 .env
 .env.*
 *.pem
 *.key
 *.pfx
 *.rdp
+
+# Raw security telemetry and logs
 *.pcap
 *.pcapng
 *.evtx
+*.log
+
+# Virtual machine images and installation media
 *.vdi
 *.vmdk
 *.iso
-*.log
+
+# Private lab directories
 raw/
 private/
 secrets/
