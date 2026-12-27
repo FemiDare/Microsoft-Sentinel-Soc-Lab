@@ -1,0 +1,21 @@
+// E02-102–105 | Observed 27 Dec 2026 in Azure Log Analytics Logs.
+// Replace the placeholder locally with the exact saved rule ID before execution.
+// Do not publish the identifier. A placeholder returns RuleIdMatch=false.
+// Results count health records (not deduplicated executions). Relative time range as executed.
+let ExpectedRuleId = "PASTE_RULE_GUID_HERE";
+SentinelHealth
+| where TimeGenerated >= ago(48h)
+| where SentinelResourceName == "LAB - Repeated Failed Authentication"
+| where OperationName == "Scheduled analytics rule run"
+| extend
+    WorkspaceName = extract(@"(?i)/workspaces/([^/]+)", 1, SentinelResourceId),
+    RuleGuid = extract(@"(?i)/alertrules/([^/]+)", 1, SentinelResourceId)
+| extend
+    WorkspaceMatch = WorkspaceName =~ "sentinel-soc-lab",
+    RuleIdMatch = RuleGuid =~ ExpectedRuleId
+| summarize
+    TotalRuns = count(),
+    SuccessfulRuns = countif(Status == "Success"),
+    LastHealthRecord = max(TimeGenerated)
+    by SentinelResourceName, WorkspaceName,
+       WorkspaceMatch, RuleIdMatch

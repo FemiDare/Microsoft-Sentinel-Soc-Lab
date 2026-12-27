@@ -1,11 +1,11 @@
 # Phase 2 — Scheduled authentication detection creation
 
 **Captured:** 26–27 December 2026  
-**Status:** RULE-SETUP-001 passed for rule creation evidence; saved five-event threshold and schedule confirmed. Initial AUTH-NEG-001 test is invalid for negative testing because of test ID reuse; clean retest passed for observed negative outcome (two successful covering windows, zero alerts, independently corroborated alert inventory); original availability at runtime not established; separate positive test passed (E02-64–98). First scheduled Sentinel alert and associated incident observed; six failed attempts, all three mapped entities and exact TestId AUTH-NEG-001 verified. Incident 8 investigation and persisted closure verified (Benign Positive / authorized security testing); separate controlled positive outcome passed; complete saved query verification remains pending; SentinelHealth records confirm the named rule in the intended workspace.
+**Status:** RULE-SETUP-001 passed for rule creation evidence; saved five-event threshold and schedule confirmed. Initial AUTH-NEG-001 test is invalid for negative testing because of test ID reuse; clean retest passed for observed negative outcome (two successful covering windows, zero alerts, independently corroborated alert inventory); original availability at runtime not established; separate positive test passed (E02-64–98). First scheduled Sentinel alert and associated incident observed; six failed attempts, all three mapped entities and exact TestId AUTH-NEG-001 verified. Incident 8 investigation and persisted closure verified (Benign Positive / authorized security testing); separate controlled positive outcome passed; complete saved query and exact rule identity/workspace verified in E02-99–105; 61/61 matching health records Success.
 
 ## Objective
 
-Create a Microsoft Sentinel scheduled analytics rule to identify groups of at least five synthetic failed-authentication messages for the same host, account, source IP and test ID in ten minutes. Scope: personally owned lab only; no real password guessing. The [lab-only intended KQL](../detections/01-repeated-failed-authentication.kql) is the repository starter; the screenshots expose only part of the actual rule query. Do not describe the full saved query as verified until it has been reopened or exported and checked.
+Create a Microsoft Sentinel scheduled analytics rule to identify groups of at least five synthetic failed-authentication messages for the same host, account, source IP and test ID in ten minutes. Scope: personally owned lab only; no real password guessing. The [lab-only intended KQL](../detections/01-repeated-failed-authentication.kql) is the repository starter; initial screenshots exposed only part of the actual rule query; E02-99–101 and the supplied complete saved query subsequently verified matching detection logic.
 
 ## Observed configuration
 
@@ -30,7 +30,7 @@ Create a Microsoft Sentinel scheduled analytics rule to identify groups of at le
 | Custom detail | FailedAttempts = FailedAttempts |
 | Group related alerts | Toggle partially visible; final setting not established |
 | Automated response | Configuration not shown |
-| Selected workspace | Not displayed in rule screenshots; named rule outputs and health records observed in `sentinel-soc-lab`; exact saved rule scope not fully captured |
+| Selected workspace | Exact rule ID and workspace matched via SentinelResourceId (E02-105); editor alone does not display scope |
 
 The intended query groups by host/account/IP/test ID and applies `FailedAttempts >= 5`. The rule's >0 threshold operates on matching groups, not raw events. The editor and review show the beginning of the actual query but not all lines. Subsequent saved-rule evidence (E02-18) confirms the grouping fields and the five-event predicate as persisted, though not every query line or the rule workspace. The red editor underline in the early capture is not treated as a persistent validation error: the later review reports validation passed.
 
@@ -90,7 +90,7 @@ Ten distinct screenshots retained from thirteen supplied; the initial zero-rule 
 
 ## E02-18 — Persisted threshold verification
 
-The saved rule details show the full rule name, Medium severity, Enabled status, `by Computer, AccountName, SourceIP, TestId`, `where FailedAttempts >= 5`, and `extend TimeGenerated = LastSeen`. The rule runs every five minutes against the last ten minutes. This independently confirms the saved threshold and schedule; the complete saved query and exact workspace are still not fully visible.
+The saved rule details show the full rule name, Medium severity, Enabled status, `by Computer, AccountName, SourceIP, TestId`, `where FailedAttempts >= 5`, and `extend TimeGenerated = LastSeen`. The rule runs every five minutes against the last ten minutes. This independently confirms the saved threshold and schedule; the complete saved query and exact workspace were not fully visible in this earlier capture; see E02-99–105.
 
 ![Saved rule threshold and schedule](../evidence/phase-02/18-scheduled-saved-threshold.webp)
 
@@ -330,11 +330,33 @@ On 27 December the operator opened Manage incident ([E02-58](../evidence/phase-0
 
 ## E02-64 through E02-98 — Independent positive test
 
-See the [controlled positive detection validation report](auth-pos-001-positive-detection-validation.md) for the full UTC source, alert, incident and SentinelHealth reconciliation, configuration review, troubleshooting and evidence links. AUTH-POS-001 passed: six source/cloud events, two distinct Medium alerts with mapped entities and six attempts each, two linked Sentinel incidents (IncidentNumber 2 and 3, New at capture), and two successful overlapping windows each producing one aggregate query result and one alert. The individual health-to-alert ID association was not directly joined. Complete saved query text and exact editor scope remain unverified. No closure of these new incidents is claimed.
+See the [controlled positive detection validation report](auth-pos-001-positive-detection-validation.md) for the full UTC source, alert, incident and SentinelHealth reconciliation, configuration review, troubleshooting and evidence links. AUTH-POS-001 passed: six source/cloud events, two distinct Medium alerts with mapped entities and six attempts each, two linked Sentinel incidents (IncidentNumber 2 and 3, New at capture), and two successful overlapping windows each producing one aggregate query result and one alert. The individual health-to-alert ID association was not directly joined. The later E02-99–105 read-only review verified complete saved query logic and exact rule identity/workspace. No closure of these new incidents is claimed.
+
+## E02-99 through E02-105 — Complete saved query, exact rule identity and workspace verification
+
+On 27 December 2026 the operator reopened the existing scheduled rule in read-only review and supplied the full query copied from the editor. [E02-99](../evidence/phase-02/99-saved-scheduled-query-upper.webp) shows the upper logic, including the ten-minute filter, synthetic markers, account/IP/test extraction and all three nonempty-field checks; [E02-100](../evidence/phase-02/100-saved-scheduled-rule-identity.webp) confirms the saved rule name, description and ID (masked); [E02-101](../evidence/phase-02/101-saved-scheduled-query-projection.webp) shows the complete lower projection with the grouping and threshold. Compared the supplied query to the [repository detection KQL](../detections/01-repeated-failed-authentication.kql) at the prior main commit: identical after removing explanatory comment lines and normalizing whitespace. No detection logic change was needed or performed. In particular, the eight projected output fields are TimeGenerated, FirstSeen, LastSeen, Computer, AccountName, SourceIP, TestId and FailedAttempts. The red Syslog editor underline is not proof of a runtime failure; existing successful executions and outputs were independently documented. These captures and the operator-provided text establish the saved query logic; they are not a full ARM export.
+
+To verify the actual rule identity and workspace rather than rely on its name alone, the operator ran the [sanitized identity and workspace query](../queries/05k-scheduled-rule-identity-workspace-observed.kql) in Azure Logs. It extracts workspace name and rule GUID from SentinelResourceId and compares them against the intended workspace and the exact saved rule ID. The first query ([E02-102](../evidence/phase-02/102-scheduled-rule-identity-query-template.webp)) retained the placeholder for the private ID, so [E02-103](../evidence/phase-02/103-scheduled-rule-workspace-placeholder-result.webp) returned WorkspaceMatch=true, RuleIdMatch=false, TotalRuns=61, SuccessfulRuns=61; LastHealthRecord=2026-12-27T10:49:56.8671408Z. False was expected from the placeholder, not evidence that the true ID differed. The operator then replaced only the placeholder with the rule ID from the saved settings ([E02-104](../evidence/phase-02/104-scheduled-rule-identity-query-corrected.webp), identifier masked). The corrected query ([E02-105](../evidence/phase-02/105-scheduled-rule-identity-workspace-verified.webp)) returned one displayed group:
+
+| Field | Observed result |
+| --- | --- |
+| SentinelResourceName | LAB - Repeated Failed Authentication |
+| WorkspaceName | sentinel-soc-lab |
+| WorkspaceMatch | true |
+| RuleIdMatch | true |
+| TotalRuns (count of matching health records) | 61 |
+| SuccessfulRuns (matching records with Success status) | 61 |
+| Observed success fraction | 61/61 (100%) |
+
+The query uses a rolling 48-hour scope and counts records, not deduplicated unique runs. LastHealthRecord was visible in the initial placeholder result but not in the corrected expanded capture; do not assign its precise timestamp to that corrected result without evidence. The successful boolean comparison establishes that the health records in the returned group relate to the exact saved rule ID in the intended workspace. This is not a general guarantee of future rule or service health, complete historical run coverage, or original AUTH-NEG-002 ingestion timing. The query file deliberately retains the placeholder for local replacement instead of disclosing the actual rule GUID. Query-only captures may contain prior results, not treated as new outcomes. No new source test or rule modification was performed.
+
+**RULE-SAVED-002 / RULE-IDENTITY-001: PASS.** Together with AUTH-POS-001 (observed positive) and AUTH-NEG-002 (observed negative with original ingestion timing unverified), the scheduled-detection checklist criterion is satisfied. The independent formal NRT tests, second case, automation, cost and publication checks remain open.
+
+All seven screenshots use source pixels with metadata removed; opaque masks cover the rule ID in E02-100, E02-104 and E02-105 and the subscription hover URL in E02-103. The incidental bottom-left hover strip of E02-104 is also masked. No unsanitized source screenshots or unique rule/subscription IDs are included.
 
 ## Remaining formal test plan
 
-1. Confirm the complete saved query and exact intended rule workspace in the editor or export. Preserve the read-only configuration, output and SentinelHealth observations already captured.
+1. Complete saved query and exact intended rule identity/workspace verification passed. Preserve the read-only configuration, output and SentinelHealth observations.
 2. AUTH-NEG-002 observed outcome passed with original ingestion-timing limitation; AUTH-POS-001 passed. Do not reuse test IDs. Assess overlapping-window behavior for possible future tuning only with fresh identifiers.
 3. If additional incident handling is performed, document actual dispositions; do not confuse Sentinel IncidentNumbers 2/3 with the previously resolved Defender Incident 8.
 4. Execute the separate NRT tests, second case, automation and cost checks. Disable unnecessary collection/rules when no longer needed.

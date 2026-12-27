@@ -23,7 +23,7 @@ Defender Advanced Hunting could not resolve `Syslog` for the preflight query ([E
 | Custom details | TestID = TestId; FailedAttempts = FailedAttempts | [E02-73](../evidence/phase-02/73-saved-custom-details.webp) |
 | MITRE mapping | Credential Access / T1110 (simulated scenario) | [E02-74](../evidence/phase-02/74-saved-rule-inventory-t1110.webp) |
 
-The reopened editor shows critical persisted settings, not the entire saved query. No save/change is evidenced. The actual named rule's successful alert/incident outputs and SentinelHealth rows are independently observed in the intended Log Analytics workspace. Exact complete saved query text and resource scope from the rule editor remain unverified; do not equate the [starter detection](../detections/01-repeated-failed-authentication.kql) with a full export. E02-66 rule identifier is masked.
+The reopened editor shows critical persisted settings, not the entire saved query. No save/change is evidenced. The actual named rule's successful alert/incident outputs and SentinelHealth rows are independently observed in the intended Log Analytics workspace. At this stage full saved query text and resource scope were unverified. The subsequent [E02-99–105 review](phase-02-scheduled-detection.md#e02-99-through-e02-105--complete-saved-query-exact-rule-identity-and-workspace-verification) verified the complete supplied query matches the repository detection logic, and the exact saved rule GUID and intended workspace matched SentinelHealth resource identity. This is not a full ARM export. E02-66 rule identifier is masked.
 
 ## Source and ingestion reconciliation
 
@@ -80,7 +80,7 @@ Both ten-minute windows contain all six source event timestamps. Each run return
 
 **AUTH-POS-001: PASS.** Source generation, count reconciliation, expected custom details/entities, two distinct alerts and incident links, and successful observed covering executions are evidenced. The clean AUTH-NEG-002 remains a pass for observed negative behavior only, with original timely-ingestion limitation intact. AUTH-NEG-001 remains invalid as a scheduled negative test due to ID reuse, and its completed Incident 8 lab case is unchanged.
 
-Next: complete the saved-rule query/scope verification, assess whether duplicate handling needs a controlled tuning test with a fresh ID, and document genuine incident dispositions if performed. Formal NRT tests, second written case, automation and cost/teardown checks remain outstanding. Do not reuse AUTH-POS-001 for future test generation.
+The subsequent saved-rule query/scope verification passed. Next: assess whether duplicate handling needs a controlled tuning test with a fresh ID, and document genuine incident dispositions if performed. Formal NRT tests, second written case, automation and cost/teardown checks remain outstanding. Do not reuse AUTH-POS-001 for future test generation.
 
 ## Evidence and reproducibility
 
