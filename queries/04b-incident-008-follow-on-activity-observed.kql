@@ -1,0 +1,42 @@
+// Lab-only retrospective investigation; use sentinel-soc-lab and a portal time range including 26 December 2026.
+// The anchor is the newest matching event in the selected range. Do not reuse the test ID; later matching records would shift the window.
+// Query results are scoped to collected Syslog telemetry; no claim of complete endpoint coverage.
+// E02-53 shows upper query lines; lower lines are retained from the supplied investigation query.
+// E02-54–55 show nine matches; visible rows were synthetic and one was expanded.
+// Final reconciliation (04c) independently confirms the composition of all nine.
+let IncidentTime = toscalar(
+    Syslog
+    | where Computer == "UbuntuVM"
+    | where SyslogMessage contains "SOC_LAB"
+    | where SyslogMessage contains "test=AUTH-NEG-001"
+    | summarize max(TimeGenerated)
+);
+Syslog
+| where Computer == "UbuntuVM"
+| where TimeGenerated between
+    ((IncidentTime - 10m) .. (IncidentTime + 30m))
+| where SyslogMessage contains "lab-user"
+    or SyslogMessage contains "192.0.2.23"
+    or SyslogMessage contains "sshd"
+    or SyslogMessage contains "sudo"
+    or SyslogMessage contains "COMMAND="
+    or SyslogMessage contains "useradd"
+    or SyslogMessage contains "usermod"
+    or SyslogMessage contains "passwd"
+| extend ActivityType = case(
+    SyslogMessage contains "SOC_LAB",
+        "Synthetic Lab Event",
+    SyslogMessage contains "Accepted",
+        "Potential Successful Login",
+    SyslogMessage contains "sudo"
+        or SyslogMessage contains "COMMAND=",
+        "Privilege Activity",
+    SyslogMessage contains "useradd"
+        or SyslogMessage contains "usermod"
+        or SyslogMessage contains "passwd",
+        "Account Management Activity",
+    "Other Related Activity"
+)
+| project TimeGenerated, Computer, Facility,
+    ActivityType, SyslogMessage
+| order by TimeGenerated asc

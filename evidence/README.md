@@ -88,8 +88,22 @@ See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the i
 | E02-47 | [Second overlapping window outcome](phase-02/47-auth-neg-002-second-window-outcome.webp) | Reviewed / successful run, exact bounds, three retrospective events, zero results and alerts |
 | E02-48 | [SecurityAlert inventory query](phase-02/48-security-alert-inventory-query.webp) | Reviewed / complete query while running, no identifiers projected |
 | E02-49 | [SecurityAlert inventory result](phase-02/49-security-alert-inventory-result.webp) | Reviewed / one Medium AUTH-NEG-001 row; no AUTH-NEG-002 matching alert in scope |
+| E02-50 | [Successful-authentication query (query reference only; prior counter visible)](phase-02/50-successful-auth-query.webp) | Reviewed / no sensitive identifiers visible; metadata stripped |
+| E02-51 | [Successful-authentication results: five visible CRON-session-prefix records](phase-02/51-successful-auth-results.webp) | Reviewed / no sensitive identifiers visible; metadata stripped |
+| E02-52 | [Expanded root CRON session at displayed 18:55:01](phase-02/52-expanded-cron-session.webp) | Reviewed / no sensitive identifiers visible; metadata stripped |
+| E02-53 | [Follow-on query (upper lines; prior counter visible)](phase-02/53-follow-on-activity-query.webp) | Reviewed / no sensitive identifiers visible; metadata stripped |
+| E02-54 | [Follow-on query results: nine matches, visible synthetic rows](phase-02/54-follow-on-activity-results.webp) | Reviewed / no sensitive identifiers visible; metadata stripped |
+| E02-55 | [Expanded synthetic AUTH-NEG-001 row at displayed 18:26:07](phase-02/55-expanded-synthetic-event.webp) | Reviewed / no sensitive identifiers visible; metadata stripped |
+| E02-56 | [Final reconciliation query (upper lines; prior counter visible)](phase-02/56-final-reconciliation-query.webp) | Reviewed / no sensitive identifiers visible; metadata stripped |
+| E02-57 | [Final reconciliation: two groups, six and three records; no Requires Review group](phase-02/57-final-reconciliation-results.webp) | Reviewed / no sensitive identifiers visible; metadata stripped |
+| E02-58 | [Incident 8 before resolution: Active, Unassigned, Unclassified, one active alert](phase-02/58-incident-pre-resolution-overview.webp) | Reviewed / no sensitive identifiers visible; metadata stripped |
+| E02-59 | [Initial Manage incident form before changes](phase-02/59-incident-management-before-changes.webp) | Reviewed / no sensitive identifiers visible; metadata stripped |
+| E02-60 | [Analyst selected, Resolved selected, resolution explanation entered; pre-save](phase-02/60-incident-assignment-resolution-note.webp) | Reviewed / analyst identifiers masked; metadata stripped |
+| E02-61 | [Informational, expected activity - Security testing selected; pre-save](phase-02/61-incident-classification-selection.webp) | Reviewed / analyst identifiers masked; metadata stripped |
+| E02-62 | [Persisted Resolved/Benign Positive incident and resolved alert; zero active alerts](phase-02/62-incident-resolved-overview.webp) | Reviewed / analyst identifiers masked; metadata stripped |
+| E02-63 | [Six activity records including assignment, classification, determination, resolution comment, status change and original alert link](phase-02/63-incident-resolution-audit-history.webp) | Reviewed / analyst identifiers masked; metadata stripped |
 
-See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 adds thirty-three, for 57 selected screenshots in total. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, and the first scheduled alert and incident.
+See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 contains 63 selected screenshots, for 87 selected screenshots in total. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, the first scheduled alert and incident, and [completed Incident 8 investigation and closure](../cases/incident-008-repeated-failed-authentication.md).
 
 ## Suggested file names for later evidence:
 

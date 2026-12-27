@@ -1,0 +1,23 @@
+// Lab-only retrospective investigation; use sentinel-soc-lab and a portal time range including 26 December 2026.
+// The anchor is the newest matching event in the selected range. Do not reuse the test ID; later matching records would shift the window.
+// Query results are scoped to collected Syslog telemetry; no claim of complete endpoint coverage.
+// E02-50 is query evidence; its displayed one-item counter is not the outcome evidence.
+// E02-51–52 show five authpriv rows with CRON-session prefixes; one expanded root session.
+let IncidentTime = toscalar(
+    Syslog
+    | where Computer == "UbuntuVM"
+    | where SyslogMessage contains "AUTH-NEG-001"
+    | summarize max(TimeGenerated)
+);
+Syslog
+| where Computer == "UbuntuVM"
+| where TimeGenerated between
+    ((IncidentTime - 10m) .. (IncidentTime + 30m))
+| where Facility in~ ("auth", "authpriv")
+| where SyslogMessage contains "Accepted"
+    or SyslogMessage contains "session opened"
+    or SyslogMessage contains "authentication success"
+    or SyslogMessage contains "successful_auth"
+    or SyslogMessage contains "success_auth"
+| project TimeGenerated, Computer, Facility, SyslogMessage
+| order by TimeGenerated asc

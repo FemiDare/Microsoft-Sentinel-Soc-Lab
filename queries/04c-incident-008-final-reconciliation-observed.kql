@@ -1,0 +1,40 @@
+// Lab-only retrospective investigation; use sentinel-soc-lab and a portal time range including 26 December 2026.
+// The anchor is the newest matching event in the selected range. Do not reuse the test ID; later matching records would shift the window.
+// Query results are scoped to collected Syslog telemetry; no claim of complete endpoint coverage.
+// E02-56 shows upper lines; lower lines are retained from the supplied reconciliation query.
+// E02-57: two groups, 6 AUTH-NEG-001 and 3 AUTH-NEG-002, no Requires Review group.
+// column_ifexists avoids a schema error if ProcessName is absent; it does not establish process telemetry coverage.
+let IncidentTime = toscalar(
+    Syslog
+    | where Computer == "UbuntuVM"
+    | where SyslogMessage contains "SOC_LAB"
+    | where SyslogMessage contains "test=AUTH-NEG-001"
+    | summarize max(TimeGenerated)
+);
+Syslog
+| where Computer == "UbuntuVM"
+| where TimeGenerated between
+    ((IncidentTime - 10m) .. (IncidentTime + 30m))
+| extend Proc = tostring(column_ifexists("ProcessName", ""))
+| where SyslogMessage contains "lab-user"
+    or SyslogMessage contains "192.0.2.23"
+    or SyslogMessage contains "sshd"
+    or SyslogMessage contains "sudo"
+    or SyslogMessage contains "COMMAND="
+    or SyslogMessage contains "useradd"
+    or SyslogMessage contains "usermod"
+    or SyslogMessage contains "passwd"
+    or Proc in~ ("sshd", "sudo", "su", "useradd", "usermod", "passwd")
+| extend TestId = extract(@"test=([^\s]+)", 1, SyslogMessage)
+| extend ActivityType = case(
+    SyslogMessage contains "SOC_LAB"
+        and SyslogMessage contains "event=failed_auth"
+        and TestId in ("AUTH-NEG-001", "AUTH-NEG-002"),
+        "Expected Synthetic Event",
+    "Requires Review"
+)
+| summarize EventCount = count(),
+    FirstSeen = min(TimeGenerated),
+    LastSeen = max(TimeGenerated)
+    by ActivityType, TestId
+| order by ActivityType asc, TestId asc

@@ -1,7 +1,7 @@
 # Phase 2 — Scheduled authentication detection creation
 
-**Captured:** 26 December 2026  
-**Status:** RULE-SETUP-001 passed for rule creation evidence; saved five-event threshold and schedule confirmed. Initial AUTH-NEG-001 test is invalid for negative testing because of test ID reuse; clean retest passed for observed negative outcome (two successful covering windows, zero alerts, independently corroborated alert inventory); original availability at runtime not established; separate positive test pending. First scheduled Sentinel alert and associated incident observed; six failed attempts, all three mapped entities and exact TestId AUTH-NEG-001 verified. The complete saved query, separate controlled positive outcome and final incident investigation remain to be verified; subsequent SentinelHealth records confirm the named rule in the intended workspace.
+**Captured:** 26–27 December 2026  
+**Status:** RULE-SETUP-001 passed for rule creation evidence; saved five-event threshold and schedule confirmed. Initial AUTH-NEG-001 test is invalid for negative testing because of test ID reuse; clean retest passed for observed negative outcome (two successful covering windows, zero alerts, independently corroborated alert inventory); original availability at runtime not established; separate positive test pending. First scheduled Sentinel alert and associated incident observed; six failed attempts, all three mapped entities and exact TestId AUTH-NEG-001 verified. Incident 8 investigation and persisted closure verified (Benign Positive / authorized security testing); separate controlled positive outcome and complete saved query verification remain pending; SentinelHealth records confirm the named rule in the intended workspace.
 
 ## Objective
 
@@ -144,7 +144,7 @@ Three screenshots retained. Unique alert identifier masked on the details screen
 
 ## E02-27 to E02-30 — Incident 8 investigation and related result
 
-Incident 8 is Active, Medium, Unassigned and Unclassified in the portal; the attack story shows one active alert. The graph contains UbuntuVM, lab-user and 192.0.2.23, with dashed associations, not proof of actual communication. The entity-types dropdown explicitly shows Device (1), IP (1) and User (1). The evidence tab separately lists IP 192.0.2.23 with a Suspicious verdict and no visible remediation status. This is an intentionally supplied RFC 5737 documentation address, not evidence of an external attack.
+At the time of these captures, incident 8 was Active, Medium, Unassigned and Unclassified in the portal; the attack story shows one active alert. The graph contains UbuntuVM, lab-user and 192.0.2.23, with dashed associations, not proof of actual communication. The entity-types dropdown explicitly shows Device (1), IP (1) and User (1). The evidence tab separately lists IP 192.0.2.23 with a Suspicious verdict and no visible remediation status. This is an intentionally supplied RFC 5737 documentation address, not evidence of an external attack.
 
 ![Incident 8 attack story and timeline](../evidence/phase-02/27-incident-008-attack-story.webp)
 
@@ -156,7 +156,7 @@ The alert's Related events > Query results shows one aggregated row: UbuntuVM, l
 
 ![Alert's actual query result and generation time](../evidence/phase-02/30-incident-008-alert-query-results.webp)
 
-**RULE-OUTPUT-002: PASS (six-record alert result, entity mapping and displayed incident timeline).** Strong correlation with AUTH-NEG-001: identical entity values, six records, and 18:29:51 displayed activity matching the later source batch's 14:29:51 modulo a four-hour display offset. Exact time zones not shown; E02-31 subsequently directly confirms TestId. Successful windows covering AUTH-NEG-002 were subsequently verified (E02-44–47); separate AUTH-POS-001 remains pending. See the [in-progress case investigation](../cases/incident-008-repeated-failed-authentication.md). Four captures retained; partial unique alert ID masked in E02-30, other pixels preserved and metadata stripped.
+**RULE-OUTPUT-002: PASS (six-record alert result, entity mapping and displayed incident timeline).** Strong correlation with AUTH-NEG-001: identical entity values, six records, and 18:29:51 displayed activity matching the later source batch's 14:29:51 modulo a four-hour display offset. Exact time zones not shown; E02-31 subsequently directly confirms TestId. Successful windows covering AUTH-NEG-002 were subsequently verified (E02-44–47); separate AUTH-POS-001 remains pending. See the [case investigation](../cases/incident-008-repeated-failed-authentication.md). Four captures retained; partial unique alert ID masked in E02-30, other pixels preserved and metadata stripped.
 
 ## E02-31 — Exact alert attribution
 
@@ -279,9 +279,58 @@ The SecurityAlert TimeGenerated differs from the Defender alert's displayed Gene
 
 **AUTH-NEG-002: PASS (observed negative outcome, with limitation).** Three matching records and distinct attempts; two successful health-query windows encompassing the three retrospective event timestamps, each zero qualifying results and zero alerts; independent rule-scoped SecurityAlert inventory found only the known AUTH-NEG-001 alert. No AUTH-NEG-002 alert was observed in this queried scope. The join does not independently prove original raw input count or timely availability of all events at execution time. Do not claim an exhaustive tenant-wide absence or perfect detection reliability. No need to repeat AUTH-NEG-002. Both screenshots preserved with metadata stripped; no sensitive unique identifiers observed.
 
+## E02-50 through E02-57 — Authentication and follow-on investigation
+
+On 27 December, the [successful-authentication investigation](../queries/04a-incident-008-successful-authentication-observed.kql) used the latest AUTH-NEG-001 Syslog record as an incident anchor and searched authentication facilities in a relative window from ten minutes before to thirty minutes after. [E02-50](../evidence/phase-02/50-successful-auth-query.webp) shows the query with a one-item counter from an unestablished execution; [E02-51](../evidence/phase-02/51-successful-auth-results.webp) and [E02-52](../evidence/phase-02/52-expanded-cron-session.webp) show the five-item outcome, all five visible rows with `pam_unix(cron:session)` prefixes, and one expanded root session opened at displayed 18:55:01 on 26 December. The sample is consistent with routine scheduled-task activity. No successful interactive authentication of lab-user or from the documentation IP was identified in these displayed results; other rows were not individually expanded.
+
+The [follow-on activity query](../queries/04b-incident-008-follow-on-activity-observed.kql) searched messages for the lab account, IP, SSH, privilege and account-management indicators in the same relative window. [E02-53](../evidence/phase-02/53-follow-on-activity-query.webp) shows upper query lines; [E02-54](../evidence/phase-02/54-follow-on-activity-results.webp) shows nine matches, the visible rows labelled Synthetic Lab Event, and [E02-55](../evidence/phase-02/55-expanded-synthetic-event.webp) expands a synthetic failed_auth record (UbuntuVM, authpriv, lab-user, 192.0.2.23, AUTH-NEG-001, displayed 18:26:07). A [final aggregation](../queries/04c-incident-008-final-reconciliation-observed.kql) included a process-name filter where that column exists; [E02-56](../evidence/phase-02/56-final-reconciliation-query.webp) shows upper lines and [E02-57](../evidence/phase-02/57-final-reconciliation-results.webp) independently shows two groups of expected synthetic events, six and three, no Requires Review group. The earlier 17:49 batch is outside this incident-centered window, so 9 here reconciles with 12 in the prior 24-hour query. The three query files retain the supplied investigation logic; some lower lines are not visible in screenshots, so do not imply full independent screenshot verification of those lines.
+
+| Test ID | Count | FirstSeen (displayed 26 Dec) | LastSeen (displayed 26 Dec) |
+| --- | ---: | --- | --- |
+| AUTH-NEG-001 | 6 | 18:26:07 | 18:29:51 |
+| AUTH-NEG-002 | 3 | 18:36:40 | 18:36:42 |
+
+No unexpected matching events were identified by these bounded queries. The supplied test log messages are synthetic, not actual authentication attempts or evidence of compromise. Keyword and optional process-name filters are not exhaustive; no claim of endpoint-wide absence of compromise, full audit coverage, confirmed process telemetry availability, or timely original ingestion is made. The query anchor can shift if the same ID is reused; preserve unique IDs.
+
+![Successful-authentication query (query reference only; prior counter visible)](../evidence/phase-02/50-successful-auth-query.webp)
+
+![Successful-authentication results: five visible CRON-session-prefix records](../evidence/phase-02/51-successful-auth-results.webp)
+
+![Expanded root CRON session at displayed 18:55:01](../evidence/phase-02/52-expanded-cron-session.webp)
+
+![Follow-on query (upper lines; prior counter visible)](../evidence/phase-02/53-follow-on-activity-query.webp)
+
+![Follow-on query results: nine matches, visible synthetic rows](../evidence/phase-02/54-follow-on-activity-results.webp)
+
+![Expanded synthetic AUTH-NEG-001 row at displayed 18:26:07](../evidence/phase-02/55-expanded-synthetic-event.webp)
+
+![Final reconciliation query (upper lines; prior counter visible)](../evidence/phase-02/56-final-reconciliation-query.webp)
+
+![Final reconciliation: two groups, six and three records; no Requires Review group](../evidence/phase-02/57-final-reconciliation-results.webp)
+
+**CASE-AUTH-001 / CASE-FOLLOWON-001 / CASE-RECON-001: PASS (scoped investigation and event count reconciliation).**
+
+## E02-58 through E02-63 — Incident classification, resolution and audit history
+
+On 27 December the operator opened Manage incident ([E02-58](../evidence/phase-02/58-incident-pre-resolution-overview.webp), [E02-59](../evidence/phase-02/59-incident-management-before-changes.webp)), selected their analyst account and Resolved status, entered an explanatory note, and selected `Informational, expected activity - Security testing` ([E02-60](../evidence/phase-02/60-incident-assignment-resolution-note.webp), [E02-61](../evidence/phase-02/61-incident-classification-selection.webp)). These are pre-save captures, not evidence of persistence. After saving, [E02-62](../evidence/phase-02/62-incident-resolved-overview.webp) shows Medium severity unchanged, Resolved status, assigned analyst (masked), Benign Positive classification, zero active alerts and the associated alert marked Resolved. The displayed last update is 27 Dec 2026 11:34 AM; time zone is not shown. [E02-63](../evidence/phase-02/63-incident-resolution-audit-history.webp) shows six audit entries: original alert link (26 Dec 18:39 displayed) plus assignment, classification, determination, resolution comment and status changes (27 Dec 11:34 displayed). Audit titles and note are truncated; the selected Security testing determination and comment entry are evidenced, but full persisted note text and complete before/after determination values are not visible. No containment or remediation action was required for the known simulated activity; no isolation, blocking or reset was performed. The analyst identity is masked in E02-60–63 (including visible performer entries and assignment title in E02-63). All new screenshots are original captures with metadata stripped; masks are opaque, not recreated images.
+
+![Incident 8 before resolution: Active, Unassigned, Unclassified, one active alert](../evidence/phase-02/58-incident-pre-resolution-overview.webp)
+
+![Initial Manage incident form before changes](../evidence/phase-02/59-incident-management-before-changes.webp)
+
+![Analyst selected, Resolved selected, resolution explanation entered; pre-save](../evidence/phase-02/60-incident-assignment-resolution-note.webp)
+
+![Informational, expected activity - Security testing selected; pre-save](../evidence/phase-02/61-incident-classification-selection.webp)
+
+![Persisted Resolved/Benign Positive incident and resolved alert; zero active alerts](../evidence/phase-02/62-incident-resolved-overview.webp)
+
+![Six activity records including assignment, classification, determination, resolution comment, status change and original alert link](../evidence/phase-02/63-incident-resolution-audit-history.webp)
+
+**CASE-CLOSURE-001 / CASE-AUDIT-001 / CASE-001: PASS.** See the completed [Incident 8 case report](../cases/incident-008-repeated-failed-authentication.md).
+
 ## Remaining formal test plan
 
-1. Confirm the full saved rule query and intended rule workspace; the generated alert's expanded result confirms TestId, FirstSeen, LastSeen, six-attempt count and IP entity. Raw timeline and grouped counts now reconcile twelve records (3+6+3); investigate related activity and scope. Successful negative-test window correlation and independent alert inventory are documented; complete related-activity checking before formal incident disposition.
+1. Confirm the full saved rule query and intended rule workspace; the generated alert's expanded result confirms TestId, FirstSeen, LastSeen, six-attempt count and IP entity. Raw timeline and grouped counts reconcile twelve records (3+6+3); related-activity checks and final nine-record reconciliation in the incident-centered window are complete. The incident disposition and saved closure are documented; successful negative-test window correlation and independent alert inventory remain documented with their limitations.
 2. AUTH-NEG-002 observed negative outcome passed (E02-44–49); do not regenerate this test ID. Preserve the retrospective timestamp/ingestion-availability limitation. If an additional controlled run is needed, use a new unique test ID.
 3. Generate six synthetic `AUTH-POS-001` events under a separate test ID. Verify the six ingested records and a matching alert with expected entities, custom details and incident association.
 4. Document actual outcomes, duplicate/overlap behavior, and timings without inferring them from configuration alone. Disable the rule when no longer needed.
