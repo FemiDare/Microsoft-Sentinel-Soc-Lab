@@ -1,0 +1,10 @@
+// E03-26–28: expand entity types.
+SecurityAlert
+| where TimeGenerated >= datetime(2026-12-27T11:50:00Z)
+| where AlertName == "LAB - Simulated Privileged Access Grant"
+| where ExtendedProperties contains "PRIV-POS-001"
+| summarize arg_min(TimeGenerated, *) by SystemAlertId
+| mv-expand Entity = parse_json(Entities)
+| project EntityType = tostring(Entity.Type), AccountName = tostring(Entity.Name),
+    HostName = tostring(Entity.HostName)
+| order by EntityType asc

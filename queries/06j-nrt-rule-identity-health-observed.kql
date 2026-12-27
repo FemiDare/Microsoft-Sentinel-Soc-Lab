@@ -1,0 +1,15 @@
+// E03-35–36, E03-82–83. Replace placeholder with saved rule GUID locally; never publish it.
+let ExpectedRuleId = "PASTE_RULE_GUID_HERE";
+SentinelHealth
+| where TimeGenerated >= datetime(2026-12-27T11:40:00Z)
+| where SentinelResourceName == "LAB - Simulated Privileged Access Grant"
+| where OperationName == "NRT analytics rule run"
+| extend WorkspaceName = extract(@"(?i)/workspaces/([^/]+)", 1, SentinelResourceId),
+    RuleGuid = extract(@"(?i)/alertrules/([^/]+)", 1, SentinelResourceId)
+| extend WorkspaceMatch = WorkspaceName =~ "sentinel-soc-lab",
+    RuleIdMatch = RuleGuid =~ ExpectedRuleId
+| summarize TotalHealthRecords = count(),
+    SuccessfulRuns = countif(Status == "Success"),
+    FailedRuns = countif(Status == "Failure"),
+    LastHealthRecord = max(TimeGenerated)
+    by SentinelResourceName, WorkspaceName, WorkspaceMatch, RuleIdMatch

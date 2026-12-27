@@ -1,0 +1,11 @@
+// E03-24–25: earliest record per distinct alert.
+SecurityAlert
+| where TimeGenerated >= datetime(2026-12-27T11:50:00Z)
+| where AlertName == "LAB - Simulated Privileged Access Grant"
+| where ExtendedProperties contains "PRIV-POS-001"
+| summarize arg_min(TimeGenerated, *) by SystemAlertId
+| extend Props = parse_json(ExtendedProperties), EntityList = parse_json(Entities)
+| extend CustomDetails = parse_json(tostring(Props["Custom Details"]))
+| project AlertTime = TimeGenerated, AlertName, AlertSeverity,
+    TestID = CustomDetails["TestID"], GrantedRole = CustomDetails["GrantedRole"],
+    EntityCount = array_length(EntityList)

@@ -1,0 +1,6 @@
+// E03-44: observed query also projected IncidentUrl; omit from shareable output.
+SecurityIncident
+| where TimeGenerated >= datetime(2026-12-26T00:00:00Z)
+| where IncidentNumber == 4
+| summarize arg_max(TimeGenerated, *)
+| project IncidentNumber, ProviderIncidentId, ProviderName, Title

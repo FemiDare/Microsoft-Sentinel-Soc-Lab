@@ -1,0 +1,7 @@
+// E03-17–18: raw rows, before positive test; later runs may show additional results.
+SecurityAlert
+| where TimeGenerated >= datetime(2026-12-27T11:50:00Z)
+| where AlertName == "LAB - Simulated Privileged Access Grant"
+| summarize TotalMatchingRuleAlerts = count(),
+    NegativeTestAlerts = countif(ExtendedProperties contains "PRIV-NEG-001"),
+    PositiveTestAlerts = countif(ExtendedProperties contains "PRIV-POS-001")

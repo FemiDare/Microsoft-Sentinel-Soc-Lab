@@ -1,0 +1,17 @@
+// E03-29–30: exact internal alert-ID join; no raw identifiers projected.
+let PositiveAlerts =
+    SecurityAlert
+    | where TimeGenerated >= datetime(2026-12-27T11:50:00Z)
+    | where AlertName == "LAB - Simulated Privileged Access Grant"
+    | where ExtendedProperties contains "PRIV-POS-001"
+    | summarize arg_min(TimeGenerated, *) by SystemAlertId
+    | project AlertId = tostring(SystemAlertId), AlertTime = TimeGenerated;
+let IncidentLinks =
+    SecurityIncident
+    | where TimeGenerated >= datetime(2026-12-26T00:00:00Z)
+    | summarize arg_max(TimeGenerated, *) by IncidentNumber
+    | mv-expand AlertId = AlertIds to typeof(string)
+    | project AlertId, IncidentNumber, Title, Severity, Status, CreatedTime;
+PositiveAlerts
+| join kind=leftouter (IncidentLinks) on AlertId
+| project AlertTime, IncidentNumber, Title, Severity, Status, CreatedTime

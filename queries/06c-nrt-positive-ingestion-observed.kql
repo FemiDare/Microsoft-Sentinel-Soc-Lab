@@ -1,0 +1,8 @@
+// Original relative query; adjust time range for historical replay.
+// ingestion_time() is approximate.
+Syslog
+| where TimeGenerated >= ago(30m)
+| where Computer == "UbuntuVM"
+| where SyslogMessage contains "test=PRIV-POS-001"
+| extend IngestedAt = ingestion_time()
+| project TimeGenerated, IngestedAt, Computer, Facility, SeverityLevel, SyslogMessage

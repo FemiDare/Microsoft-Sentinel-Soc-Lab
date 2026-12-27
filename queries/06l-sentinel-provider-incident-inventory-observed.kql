@@ -1,0 +1,6 @@
+// E03-41: latest records at time of capture; states can change.
+SecurityIncident
+| where TimeGenerated >= datetime(2026-12-26T00:00:00Z)
+| summarize arg_max(TimeGenerated, *) by IncidentNumber
+| project IncidentNumber, ProviderIncidentId, ProviderName, Title, Severity, Status, CreatedTime
+| order by CreatedTime desc

@@ -1,0 +1,28 @@
+// E03-84–88. Use saved rule GUID locally and actual approximate ingestion timestamps.
+// Coverage is an interval comparison, not a direct per-event processing trace.
+let ExpectedRuleId = "PASTE_RULE_GUID_HERE";
+let NegativeIngestion = datetime(2026-12-27T11:57:26.9991765Z);
+let PositiveIngestion = datetime(2026-12-27T12:09:26.5756593Z);
+SentinelHealth
+| where TimeGenerated >= datetime(2026-12-27T11:40:00Z)
+| where SentinelResourceName == "LAB - Simulated Privileged Access Grant"
+| where OperationName == "NRT analytics rule run"
+| extend WorkspaceName = extract(@"(?i)/workspaces/([^/]+)", 1, SentinelResourceId),
+    RuleGuid = extract(@"(?i)/alertrules/([^/]+)", 1, SentinelResourceId)
+| where WorkspaceName =~ "sentinel-soc-lab"
+    and RuleGuid =~ ExpectedRuleId
+| extend ReportedStart = todatetime(ExtendedProperties.QueryStartTimeUTC),
+    ReportedEnd = todatetime(ExtendedProperties.QueryEndTimeUTC),
+    QueryResults = toint(ExtendedProperties.QueryResultAmount),
+    AlertsGenerated = toint(ExtendedProperties.AlertsGeneratedAmount)
+| extend EarlierBound = min_of(ReportedStart, ReportedEnd),
+    LaterBound = max_of(ReportedStart, ReportedEnd)
+| extend CoversNegative = isnotnull(ReportedStart)
+    and isnotnull(ReportedEnd)
+    and (NegativeIngestion between (EarlierBound .. LaterBound)),
+    CoversPositive = isnotnull(ReportedStart)
+    and isnotnull(ReportedEnd)
+    and (PositiveIngestion between (EarlierBound .. LaterBound))
+| project HealthTime = TimeGenerated, Status, ReportedStart, ReportedEnd,
+    QueryResults, AlertsGenerated, CoversNegative, CoversPositive
+| order by CoversNegative desc, CoversPositive desc, AlertsGenerated desc, ReportedStart asc

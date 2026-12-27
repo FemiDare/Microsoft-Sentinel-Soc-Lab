@@ -1,0 +1,11 @@
+// E03-37–38: initially returned scheduled-rule health only.
+SentinelHealth
+| where TimeGenerated >= datetime(2026-12-26T00:00:00Z)
+| where SentinelResourceType =~ "Analytics Rule"
+| summarize TotalHealthRecords = count(),
+    SuccessfulRuns = countif(Status =~ "Success"),
+    FailedRuns = countif(Status =~ "Failure"),
+    FirstHealthRecord = min(TimeGenerated),
+    LastHealthRecord = max(TimeGenerated)
+    by SentinelResourceName, SentinelResourceKind, OperationName
+| order by LastHealthRecord desc

@@ -1,0 +1,9 @@
+// E03-01–02; originally run over 7 days. Adjust time range for historical replay.
+Syslog
+| where TimeGenerated >= ago(7d)
+| where Computer == "UbuntuVM"
+| summarize HostEvents = count(),
+    KnownLabEvents = countif(SyslogMessage contains "SOC_LAB"),
+    ExistingPositiveEvents = countif(SyslogMessage contains "test=PRIV-POS-001"),
+    ExistingNegativeEvents = countif(SyslogMessage contains "test=PRIV-NEG-001"),
+    LastSeen = max(TimeGenerated)

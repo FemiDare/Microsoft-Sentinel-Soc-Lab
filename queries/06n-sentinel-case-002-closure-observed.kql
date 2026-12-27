@@ -1,0 +1,7 @@
+// E03-80–81: latest incident state; exact UTC timestamps.
+SecurityIncident
+| where TimeGenerated >= datetime(2026-12-27T11:50:00Z)
+| where IncidentNumber == 4
+| summarize arg_max(TimeGenerated, *)
+| project IncidentNumber, ProviderIncidentId, Title, Severity, Status,
+    Classification, ClassificationReason, CreatedTime, ClosedTime, LastModifiedTime

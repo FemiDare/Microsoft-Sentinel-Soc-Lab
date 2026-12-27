@@ -134,6 +134,8 @@ logger -p authpriv.warning -t soc-lab 'SOC_LAB event=privileged_access action=gr
 **Evidence E08:** NRT configuration and result; **E09:** positive and negative outcomes.  
 **Pass:** prove the rule matched the grant scenario and not the review scenario. If NRT is unavailable, document why, use a clearly labeled scheduled alternative, and do not claim NRT validation.
 
+**Observed Phase 3 result:** both controlled tests passed; exact rule/workspace identity, deduplicated alert and successful covering SentinelHealth windows verified. See [Phase 3 validation and query index](phase-03-nrt-detection.md). Use fresh IDs and run negative first, as in the recorded test. See [RBAC troubleshooting](defender-unified-rbac-troubleshooting.md) if the Defender incident or alert queues are unavailable.
+
 Reference: [Near-real-time rules](https://learn.microsoft.com/en-us/azure/sentinel/create-nrt-rules).
 
 ## 6. Perform actual SOC triage and investigation
@@ -146,7 +148,7 @@ For each incident, use the following workflow and [case note template](../cases/
 4. Validate the source IP is reserved for documentation, and the account/host are lab aliases. Confirm marker and test definition. Explain why this was a controlled simulation rather than a genuine compromise.
 5. Assess severity and rationale, evidence, scope and limitations. Record potential remediation for a comparable real-world incident (e.g. verify account activity and MFA, escalate as policy requires) without changing real accounts or network settings.
 6. Document a disposition such as authorized simulation and successful detection verification. Use the closest portal classification and clear closing comments; do not label it a genuine compromise.
-7. Close the incident after completing the evidence and note. Create one report for AUTH-POS-001 and one for PRIV-POS-001 based solely on observed evidence. Record any incident correlation/grouping or limitations.
+7. Close the incident after completing the evidence and note. Create reports based solely on observed evidence. The completed authentication [CASE-001](../cases/incident-008-repeated-failed-authentication.md) documents AUTH-NEG-001 (reused test ID exceeded threshold); the completed [CASE-002](../cases/incident-011-privileged-access-grant.md) documents PRIV-POS-001. Separate AUTH-POS-001 incidents were New at capture; do not claim they were closed. Record any incident correlation/grouping or limitations.
 
 **Evidence E10–E11:** sanitized incident timelines, entities, investigation logs and closing comments.  
 **Pass:** two reproducible case reports that make clear what actually happened and what was simulated.

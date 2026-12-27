@@ -147,7 +147,105 @@ See [Phase 1 environment setup](../docs/phase-01-environment-setup.md) for the i
 | E02-104 | [Corrected query with expected saved rule ID; identifier and incidental hover strip masked (query only)](phase-02/104-scheduled-rule-identity-query-corrected.webp) | Reviewed / opaque identifier/hover mask; metadata stripped |
 | E02-105 | [Corrected result: WorkspaceMatch=true, RuleIdMatch=true, 61/61 health records Success; rule ID masked](phase-02/105-scheduled-rule-identity-workspace-verified.webp) | Reviewed / opaque identifier/hover mask; metadata stripped |
 
-See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 contains 105 selected screenshots, for 129 selected screenshots in total. See [complete rule query and identity verification](../docs/phase-02-scheduled-detection.md#e02-99-through-e02-105--complete-saved-query-exact-rule-identity-and-workspace-verification) for E02-99–105. See [controlled positive detection validation](../docs/auth-pos-001-positive-detection-validation.md) for E02-64–98. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, the first scheduled alert and incident, and [completed Incident 8 investigation and closure](../cases/incident-008-repeated-failed-authentication.md).
+See [Phase 2 KQL baseline](../docs/phase-02-kql-baseline.md) for the observed query, results and limits. The Phase 1 register retains 24 screenshots; Phase 2 contains 105 selected screenshots, for 129 selected screenshots before Phase 3. See [complete rule query and identity verification](../docs/phase-02-scheduled-detection.md#e02-99-through-e02-105--complete-saved-query-exact-rule-identity-and-workspace-verification) for E02-99–105. See [controlled positive detection validation](../docs/auth-pos-001-positive-detection-validation.md) for E02-64–98. See [scheduled rule creation and testing](../docs/phase-02-scheduled-detection.md) for rule creation, saved threshold, repeated-test and clean retest evidence, the first scheduled alert and incident, and [completed Incident 8 investigation and closure](../cases/incident-008-repeated-failed-authentication.md).
+
+
+## Phase 3 — NRT detection and CASE-002
+
+88 approved source screenshots (E03-01 through E03-88) were individually reviewed; 37 contain irreversible opaque masks for personal identities, private identifiers, diagnostic IDs or incidental account details. No screenshot was recreated. Private ICC/metadata container chunks were removed; unmasked VP8 image payloads were preserved, and masked copies were checked against their source plus mask. Synthetic lab aliases, test IDs, relevant UTC times, results and local incident numbers are retained. The register now contains 217 screenshots: 24 Phase 1, 105 Phase 2 and 88 Phase 3. These are scoped records, not proof of continuous availability or production activity.
+
+| ID | Evidence | Status |
+| --- | --- | --- |
+| E03-01 | [Seven-day freshness baseline query](phase-03/E03-01-baseline-query.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-02 | [191 host events, 25 lab markers, zero existing IDs](phase-03/E03-02-baseline-result.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-03 | [Create NRT rule](phase-03/E03-03-nrt-create.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-04 | [General rule configuration](phase-03/E03-04-general.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-05 | [High severity, Persistence / T1098 mapping](phase-03/E03-05-mitre-severity.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-06 | [NRT KQL logic](phase-03/E03-06-rule-query.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-07 | [Host and Account entity mappings](phase-03/E03-07-entity-mapping.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-08 | [TestID and GrantedRole custom details](phase-03/E03-08-custom-details.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-09 | [Per-event alert settings, suppression off](phase-03/E03-09-alert-settings.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-10 | [Incident creation enabled / grouping disabled](phase-03/E03-10-incident-settings.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-11 | [No automation configured](phase-03/E03-11-automation-none.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-12 | [Wizard validation](phase-03/E03-12-validation.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-13 | [Two enabled analytics rules](phase-03/E03-13-rule-inventory.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-14 | [Negative local journal event](phase-03/E03-14-negative-local.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-15 | [Editor selection error; no query run](phase-03/E03-15-negative-query-ui.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-16 | [One negative cloud record and approximate ingestion](phase-03/E03-16-negative-ingested.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-17 | [Pre-positive raw alert inventory query](phase-03/E03-17-negative-alert-query.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-18 | [Zero matching-rule alerts](phase-03/E03-18-negative-alert-result.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-19 | [Positive local journal event](phase-03/E03-19-positive-local.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-20 | [Positive cloud query](phase-03/E03-20-cloud-test-query.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-21 | [One positive cloud record and approximate ingestion](phase-03/E03-21-cloud-test-result.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-22 | [Distinct alert inventory query](phase-03/E03-22-distinct-alert-query.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-23 | [Distinct counts: total 1, negative 0, positive 1](phase-03/E03-23-distinct-alert-result.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-24 | [Alert details query](phase-03/E03-24-alert-details-query.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-25 | [High alert, expected custom details, two entities](phase-03/E03-25-alert-details-result.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-26 | [Expanded entity query](phase-03/E03-26-entity-query.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-27 | [Account and Host results](phase-03/E03-27-entity-result.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-28 | [Expanded entity details](phase-03/E03-28-entity-expanded.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-29 | [Alert-to-incident join query](phase-03/E03-29-incident-link-query.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-30 | [Linked High New Sentinel incident #4](phase-03/E03-30-incident-link-result.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-31 | [Primary workspace selection](phase-03/E03-31-scope-selection.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-32 | [NRT and scheduled rule types in selected workspace](phase-03/E03-32-scope-rule-type.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-33 | [Saved NRT query](phase-03/E03-33-saved-rule.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-34 | [Saved rule identity (masked)](phase-03/E03-34-rule-id.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-35 | [Initial exact-rule health query](phase-03/E03-35-health-initial-query.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-36 | [No initial matching health records](phase-03/E03-36-health-initial-empty.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-37 | [Broader health inventory query](phase-03/E03-37-broad-health-query.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-38 | [Scheduled health records only at initial check](phase-03/E03-38-broad-health-result.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-39 | [Empty Defender incident queue](phase-03/E03-39-defender-incidents-empty.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-40 | [Empty Defender alert queue](phase-03/E03-40-defender-alerts-empty.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-41 | [Four latest Sentinel / XDR incident ID mappings](phase-03/E03-41-incident-inventory.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-42 | [Connected Primary workspace](phase-03/E03-42-workspace-connected.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-43 | [Azure IAM inherited roles and zero denies](phase-03/E03-43-azure-iam.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-44 | [Provider incident link query](phase-03/E03-44-incident-provider-query.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-45 | [Azure incident details](phase-03/E03-45-azure-incident.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-46 | [Explicit Defender access denial](phase-03/E03-46-xdr-access-denied.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-47 | [Direct Entra directory role](phase-03/E03-47-entra-role.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-48 | [Entra Member user type](phase-03/E03-48-entra-member.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-49 | [Entra Member account details (masked)](phase-03/E03-49-entra-user-details.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-50 | [Unified RBAC workspace active](phase-03/E03-50-urbac-active.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-51 | [Custom responder role review](phase-03/E03-51-role-review.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-52 | [Permission and assignment review](phase-03/E03-52-role-review-assignment.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-53 | [Initial assignment: all available data sources](phase-03/E03-53-assignment-initial.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-54 | [Permission groups](phase-03/E03-54-permission-groups.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-55 | [Role name and description](phase-03/E03-55-role-basics.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-56 | [Security data read, Alerts manage, Response manage](phase-03/E03-56-permissions-selected.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-57 | [Role creation success](phase-03/E03-57-role-created.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-58 | [Collection and source scope refinement](phase-03/E03-58-assignment-collection.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-59 | [Assignment updated with unrelated sources](phase-03/E03-59-assignment-updated.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-60 | [Assignment updated after removing unrelated sources](phase-03/E03-60-assignment-sources-removed.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-61 | [AADSTS900561 sign-in error (diagnostic IDs masked)](phase-03/E03-61-sign-in-error.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-62 | [Recovered incident queue](phase-03/E03-62-recovered-incidents.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-63 | [High alert details, initial manage disabled](phase-03/E03-63-alert-details.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-64 | [Alert-to-rule link and alert details](phase-03/E03-64-alert-rule-link.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-65 | [Incident #11 graph: host and account](phase-03/E03-65-incident-graph.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-66 | [Filtered alert queue: one visible New alert](phase-03/E03-66-alert-queue.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-67 | [Incident alert list](phase-03/E03-67-incident-alerts.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-68 | [Automatic alert correlation](phase-03/E03-68-automatic-correlation.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-69 | [Custom role inventory, Microsoft Sentinel source](phase-03/E03-69-responder-role-inventory.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-70 | [Ownership selection before save](phase-03/E03-70-assign-incident.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-71 | [Persisted incident ownership](phase-03/E03-71-ownership-persisted.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-72 | [Saved alert-level triage comment (partially visible)](phase-03/E03-72-alert-triage-comment.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-73 | [Completed manual ownership audit](phase-03/E03-73-ownership-audit.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-74 | [Incident conclusion draft](phase-03/E03-74-conclusion-draft.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-75 | [Security testing classification selection](phase-03/E03-75-classification.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-76 | [Resolved selected; Benign Positive persisted](phase-03/E03-76-resolve-selection.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-77 | [High Resolved Benign Positive persisted](phase-03/E03-77-resolution-persisted.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-78 | [Associated alert Resolved](phase-03/E03-78-alert-resolved.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-79 | [Six refreshed incident activity entries](phase-03/E03-79-closure-audit.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-80 | [Independent Sentinel closure query](phase-03/E03-80-closure-query.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-81 | [Closed / BenignPositive / SuspiciousButExpected](phase-03/E03-81-closure-result.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-82 | [Exact-rule health verification query](phase-03/E03-82-health-retest-query.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-83 | [36 Success, 0 Failure; both identity matches true](phase-03/E03-83-health-retest-result.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-84 | [Window correlation query, first portion](phase-03/E03-84-window-query-part1.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-85 | [Window correlation query, second portion](phase-03/E03-85-window-query-part2.webp) | Reviewed / no visible sensitive values; metadata stripped |
+| E03-86 | [Negative covering window, 0 results / 0 alerts](phase-03/E03-86-negative-window.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-87 | [Positive covering window, 1 result / 1 alert](phase-03/E03-87-positive-window.webp) | Reviewed / opaque mask; metadata stripped |
+| E03-88 | [Combined successful window outcomes](phase-03/E03-88-combined-windows.webp) | Reviewed / opaque mask; metadata stripped |
+
+See [NRT detection and runtime validation](../docs/phase-03-nrt-detection.md), [Defender unified RBAC troubleshooting](../docs/defender-unified-rbac-troubleshooting.md), and [CASE-002 investigation and closure](../cases/incident-011-privileged-access-grant.md).
 
 ## Suggested file names for later evidence:
 

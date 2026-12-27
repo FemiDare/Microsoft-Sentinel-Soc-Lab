@@ -1,0 +1,8 @@
+// E03-22–23: deduplicate by SystemAlertId before counting.
+SecurityAlert
+| where TimeGenerated >= datetime(2026-12-27T11:50:00Z)
+| where AlertName == "LAB - Simulated Privileged Access Grant"
+| summarize arg_max(TimeGenerated, *) by SystemAlertId
+| summarize TotalMatchingRuleAlerts = count(),
+    NegativeTestAlerts = countif(ExtendedProperties contains "PRIV-NEG-001"),
+    PositiveTestAlerts = countif(ExtendedProperties contains "PRIV-POS-001")
