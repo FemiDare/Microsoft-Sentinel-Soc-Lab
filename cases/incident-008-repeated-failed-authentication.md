@@ -1,4 +1,20 @@
-# SOC incident investigation — Incident 8
+# CASE-001 — Repeated failed authentication
+
+## Case at a glance
+
+| Field | Result |
+| --- | --- |
+| Incident | Sentinel #1 / Defender #8 |
+| Configured severity | Medium |
+| Disposition | Expected authorized security testing; resolved / Benign Positive |
+
+Reused AUTH-NEG-001 marker produced six aggregated failed-authentication records and a valid threshold match; no real password guesses occurred. Reconciled source/cloud batches, mapped account/host/IP, checked follow-on activity, and verified resolved Benign Positive classification.
+
+**Key evidence:** [Alert attribution](../evidence/phase-02/31-incident-008-expanded-alert-attribution.webp) · [Closure](../evidence/phase-02/62-incident-resolved-overview.webp) · [Audit history](../evidence/phase-02/63-incident-resolution-audit-history.webp)
+
+**Analyst lesson:** Use unique markers for tests; reconcile source and cloud counts before interpreting alerts.
+
+## Detailed investigation record
 
 **Status:** Resolved — Benign Positive (authorized security testing); associated alert resolved; activity history verified on 27 December 2026.  
 **Scope:** Personally owned Microsoft Sentinel lab; all supplied authentication records were simulated with logger, not actual password guesses.

@@ -1,0 +1,46 @@
+digraph SOC {
+ graph [rankdir=TB, bgcolor="#F8FAFC", pad=0.30, nodesep=0.37, ranksep=0.72, splines=polyline, fontname="DejaVu Sans", labelloc=t, labeljust=l, label=<<FONT POINT-SIZE="23"><B>Microsoft Sentinel SOC Lab</B></FONT><BR/><FONT POINT-SIZE="12" COLOR="#475569">Observed architecture · personal defensive lab · synthetic telemetry</FONT>>];
+ node [shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#CBD5E1", penwidth=1.2, fontname="DejaVu Sans", fontsize=12, fontcolor="#142B43", margin="0.18,0.13"];
+ edge [color="#1769AA", penwidth=1.8, arrowsize=.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#334155"];
+ subgraph cluster_local {
+ label="PERSONAL LAB  |  VirtualBox"; fontname="DejaVu Sans Bold"; fontsize=12; fontcolor="#375776"; style="rounded,filled"; color="#B9CBDD"; fillcolor="#E8F0F7"; margin=18;
+ vm [label=<<B>Ubuntu VM</B><BR/><FONT POINT-SIZE="10">Synthetic logger + routine auth</FONT>>];
+ sys [label=<<B>Syslog / rsyslog</B><BR/><FONT POINT-SIZE="10">AUTH + AUTHPRIV</FONT>>];
+ ama [label=<<B>Azure Monitor Agent</B><BR/><FONT POINT-SIZE="10">Collection and forwarding</FONT>>];
+ {rank=same; vm;sys;ama} vm -> sys -> ama;
+ }
+ subgraph cluster_azure {
+ label="AZURE  |  SIEM"; fontname="DejaVu Sans Bold"; fontsize=12; fontcolor="#375776"; style="rounded,filled"; color="#B7D4EB"; fillcolor="#E9F4FC"; margin=18;
+ arc [label=<<B>Azure Arc</B><BR/><FONT POINT-SIZE="10">Connected-machine management</FONT>>,fillcolor="#F0F6FC"];
+ dcr [label=<<B>Data Collection Rule</B><BR/><FONT POINT-SIZE="10">Scoped Syslog destination</FONT>>,fillcolor="#F0F6FC"];
+ law [label=<<B>Log Analytics</B><BR/><FONT POINT-SIZE="10">Syslog table</FONT>>,fillcolor="#FFFFFF"];
+ sched [label=<<B>Scheduled KQL</B><BR/><FONT POINT-SIZE="10">Failed authentication · Medium</FONT>>,fillcolor="#FFF4DC",color="#E2BB76"];
+ nrt [label=<<B>NRT KQL</B><BR/><FONT POINT-SIZE="10">Synthetic grant · High</FONT>>,fillcolor="#FDE9E9",color="#DCAAAB"];
+ inc [label=<<B>Microsoft Sentinel</B><BR/><FONT POINT-SIZE="10">Alerts + incidents</FONT>>,fillcolor="#D6EAFE",color="#78ACD8"];
+ health [label=<<B>Verification queries</B><BR/><FONT POINT-SIZE="10">SecurityAlert · SecurityIncident<BR/>SentinelHealth</FONT>>,fillcolor="#F0F6FC"];
+ cost [label=<<B>Cost Management</B><BR/><FONT POINT-SIZE="10">Budget + usage review</FONT>>,fillcolor="#F0F6FC"];
+ {rank=same; arc;dcr;cost}
+ {rank=same; sched;nrt}
+ {rank=same; inc;health}
+ law -> sched; law -> nrt; sched -> inc; nrt -> inc;
+ inc -> health [style=dotted,color="#677E93",label="verify",constraint=false];
+ law -> cost [style=dashed,color="#677E93",label="review",constraint=false];
+ }
+ subgraph cluster_soc {
+ label="SOC WORKFLOW"; fontname="DejaVu Sans Bold"; fontsize=12; fontcolor="#285B51"; style="rounded,filled"; color="#B6D8CC"; fillcolor="#E8F5EF"; margin=18;
+ tag [label=<<B>Automation rule 1</B><BR/><FONT POINT-SIZE="10">Apply lab tag</FONT>>,color="#8BC5B0"];
+ play [label=<<B>Automation rule 2</B><BR/><FONT POINT-SIZE="10">Invoke Logic App</FONT>>,color="#8BC5B0"];
+ comment [label=<<B>Logic App playbook</B><BR/><FONT POINT-SIZE="10">Add triage comment</FONT>>,color="#8BC5B0"];
+ analyst [label=<<B>Defender portal</B><BR/><FONT POINT-SIZE="10">Analyst triage · investigate<BR/>classify · resolve</FONT>>,fillcolor="#D4EDDF",color="#8BC5B0"];
+ {rank=same; tag;play}
+ play -> comment [color="#23806B"];
+ comment -> analyst [color="#23806B"];
+ tag -> analyst [color="#23806B"];
+ }
+ ama -> law [label="telemetry"];
+ arc -> ama [style=dashed,color="#677E93",label="manage",constraint=false];
+ dcr -> ama [style=dashed,color="#677E93",label="configure",constraint=false];
+ inc -> tag [color="#23806B",label="NRT incident"];
+ inc -> play [color="#23806B"];
+ inc -> analyst [color="#1769AA",label="incident queue",constraint=false];
+}

@@ -23,3 +23,35 @@
 raw/
 private/
 secrets/
+
+# Cloud credentials, state and sensitive configuration exports
+.azure/
+.aws/
+.kube/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.kdbx
+*.p12
+*.jks
+*.cer
+*.crt
+credentials*.json
+secrets*.json
+*.env
+*.env.local
+*.bak
+*.tmp
+
+# Unreviewed evidence and local investigation outputs (sanitized evidence remains tracked)
+raw-evidence/
+unredacted/
+unreviewed/
+private-evidence/
+evidence/raw/
+evidence/unredacted/
+evidence/unreviewed/
+ocr/
+.local/

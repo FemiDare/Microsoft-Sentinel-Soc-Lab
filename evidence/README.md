@@ -1,6 +1,6 @@
-# Evidence collection
+# Evidence register
 
-Add your own sanitized evidence here after executing each step. Do not create fake screenshots or fill in results before testing.
+This register preserves the original source evidence, review status and chronology. Start with the [selected evidence gallery](selected-evidence.md); the [CSV register](evidence-register.csv) and [SHA-256 manifest](SHA256SUMS.txt) provide file-level verification. Missing artifacts remain explicitly documented. Do not fabricate evidence.
 
 ## Phase 1 — accepted evidence
 
@@ -268,6 +268,7 @@ See [NRT detection and runtime validation](../docs/phase-03-nrt-detection.md), [
 | E04-R14 | [Tag rule health: successful action](phase-04/E04-R14-tag-health.webp) | Selected; metadata stripped |
 | E04-R15 | [Defender activity details: completed automated rule](phase-04/E04-R15-automation-activity.webp) | Selected; metadata stripped |
 | E04-R16 | [Independent final incident state and closure](phase-04/E04-R16-final-closure.webp) | Selected; metadata stripped |
+| E04-R17 | [Recovered Logic App run-history capture: Succeeded, 4.97 seconds](phase-04/E04-R17-logic-app-run-history.webp) | Original recovered 1 Jan 2027; tenant domain, workflow ID, run identifier masked; visible run-ID prefix privately compared, full value clipped; metadata stripped |
 
 ## Phase 5 — Cost governance and telemetry pause
 
@@ -287,14 +288,14 @@ See [NRT detection and runtime validation](../docs/phase-03-nrt-detection.md), [
 | E05-14 | [Host UTC checkpoint after shutdown](phase-05/E05-14-utc-checkpoint.webp) | Selected; metadata stripped |
 | E05-15 | [Initial check: zero events and arrivals after checkpoint](phase-05/E05-15-initial-stop-result.webp) | Selected; metadata stripped |
 | E05-16a | [Final observation query including verification time](phase-05/E05-16a-final-stop-query.webp) | Selected; metadata stripped |
-| E05-16b | Final expanded observation result (16.42 minutes, zero events/arrivals) | Not packaged; source screenshot transfer incomplete. No substitute image. |
-| E05-08 | DCR resource association view | Not packaged; source screenshot transfer incomplete. No substitute image. |
-| E05-07 | Workspace usage chart | Not packaged; source screenshot transfer incomplete. No substitute image. |
-| E05-06 | Initial cost review | Not packaged; source screenshot transfer incomplete. No substitute image. |
+| E05-16b | [Final expanded observation result: 16.42 minutes, zero events/arrivals](phase-05/E05-16b-final-stop-result.webp) | Original recovered 1 Jan 2027; verified exact recorded result; metadata stripped |
+| E05-08 | [DCR resource association view](phase-05/E05-08-dcr-resource-association.webp) | Original recovered 1 Jan 2027; subscription label masked; metadata stripped |
+| E05-07 | [Workspace usage chart](phase-05/E05-07-workspace-usage.webp) | Original recovered 1 Jan 2027; metadata stripped |
+| E05-06 | [Initial cost review](phase-05/E05-06-initial-cost-review.webp) | Original recovered 1 Jan 2027; actual cost unavailable, budget not yet configured; metadata stripped |
 
-The new evidence is a curated selection, not all source images. Opaque masks were applied where indicated; metadata was removed. Review these and the historical Git repository independently before publication. See [SOAR validation](../docs/phase-04-soar-validation.md) and [cost governance](../docs/phase-05-cost-governance.md).
+The evidence is a curated selection, not every source image. On 1 January 2027 the five previously untransferred supporting source captures listed above were recovered and reviewed; the run-history ID is clipped in the original, so only the visible prefix could be independently compared. Opaque masks were applied where indicated; metadata was removed. See [SOAR validation](../docs/phase-04-soar-validation.md) and [cost governance](../docs/phase-05-cost-governance.md).
 
-## Suggested file names for later evidence:
+## Historical suggested file names (planning only)
 
 | ID | Artifact |
 | --- | --- |
@@ -318,4 +319,4 @@ Before committing:
 - Keep timestamps, relevant query logic, test IDs, results, and synthetic marker visible. Explain redactions and use stable aliases across screenshots.
 - Verify synthetic IPs use documentation addresses, and that no real client or employer data is in the images.
 - Prefer sanitized small screenshots and short redacted text excerpts. Do not upload raw PCAPs, full log exports, credentials, VM images or billing records.
-- Update the validation log with the actual observation and relative evidence path. Only promote the repository to public after review.
+- Update the validation log with the actual observation and relative evidence path. Review all future public changes against the [public-release policy](../docs/public-release-policy.md).

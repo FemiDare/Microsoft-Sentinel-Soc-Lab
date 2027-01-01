@@ -1,6 +1,6 @@
 # Project acceptance and publication checklist
 
-Technical validation has been completed in the authorized lab. The proposed documentation and selected sanitized images must be reviewed before repository changes or public release. The following checkpoints preserve the original README's 23 criteria.
+**Technical validation:** completed 27 December 2026. **Repository visibility at review (1 January 2027):** public. The 23 original acceptance criteria are preserved below; publication status is distinct from evidence completeness. The refined portfolio is a documentation review, not a new lab execution.
 
 - [x] Confirm local Linux VM, Azure Arc connectivity and local AMA service status.
 - [x] Verify AzureMonitorLinuxAgent extension provisioning.
@@ -23,15 +23,16 @@ Technical validation has been completed in the authorized lab. The proposed docu
 - [x] Complete the formal detection tests.
 - [x] Complete at least two written lab case investigations (three case reports now drafted).
 - [x] Demonstrate a scoped incident automation rule.
-- [ ] Review costs, stop unnecessary collection and sanitize evidence (cost / technical pause verified; sanitization, missing final shutdown-result image and owner review gated).
-- [ ] Review all claims and publish the repository and links only after completion.
+- [x] Review costs, stop unnecessary collection and sanitize evidence (cost / scoped technical pause verified, final shutdown-result screenshot recovered; targeted confidentiality review completed, subject to stated limitations).
+- [x] Obtain owner approval of the refined public edition with documented gaps and confidentiality review limitations (1 January 2027).
 
-## Release process
+## Publication review and release process
 
-1. Review updated README, docs, KQL and selected images. Verify any private identifiers or account information are absent; review historical images and entire Git history separately before public exposure.
-2. Approve content explicitly. Recheck main for upstream changes before applying the overlay; open a PR or use the user's approved commit workflow.
-3. Verify paths rendered by GitHub, no broken internal links, and no unintended claim of production/employer experience.
-4. Keep repository private until the owner explicitly approves visibility change. A private repository link will not be visible to recruiters without access.
-5. Only after publication approval, pin project and update GitHub profile README/CV with the visible project link.
+The repository was already public at the time of this review. The initial release-gate wording is retained in the [previous portfolio summary](portfolio-history.md) and Git history. No new visibility change is requested.
 
-No actual visibility change, merge or publication is implied by this document.
+- Owner approved the proposed public-edition refinements on 1 January 2027 before committing.
+- Confirm no upstream changes and verify GitHub paths after publication.
+- Preserve the open verification items as limitations until independently verified. Five previously missing source captures have been recovered; full run identifier equality remains unverified. Do not imply every historical artifact is safe.
+- Keep actual credentials and raw data outside Git, following the [public-release policy](public-release-policy.md).
+
+See the [review record](review-record.md) for checks performed. See the [technical limitations](technical-limitations.md) for open evidence and technical items; [evidence integrity](evidence-integrity.md) explains the verification method.

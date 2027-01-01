@@ -1,5 +1,21 @@
 # CASE-003 — Automated triage of simulated privileged access grant
 
+## Case at a glance
+
+| Field | Result |
+| --- | --- |
+| Incident | Sentinel #6 / Defender #13 |
+| Configured severity | High |
+| Disposition | Expected authorized security testing; resolved / Benign Positive |
+
+One fresh SOAR-POS-001 marker produced a High alert and linked incident. Two incident-created rules succeeded, applying the tag and invoking the playbook; Logic App added guidance and analyst closure was verified.
+
+**Key evidence:** [Exact incident link](../evidence/phase-04/E04-R09-incident-link.webp) · [Logic App](../evidence/phase-04/E04-R12-logic-app-run.webp) · [Automated activity](../evidence/phase-04/E04-R15-automation-activity.webp) · [Closure](../evidence/phase-04/E04-R16-final-closure.webp)
+
+**Analyst lesson:** Separate activity labels from actual trigger evidence; verify enrichment and closure, not automated containment.
+
+## Detailed investigation record
+
 | Field | Value |
 | --- | --- |
 | Scope | Personal Microsoft Sentinel SOC lab |

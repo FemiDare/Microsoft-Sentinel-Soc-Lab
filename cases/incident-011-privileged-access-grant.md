@@ -1,5 +1,21 @@
 # CASE-002 — Simulated privileged access grant
 
+## Case at a glance
+
+| Field | Result |
+| --- | --- |
+| Incident | Sentinel #4 / Defender #11 |
+| Configured severity | High |
+| Disposition | Expected authorized security testing; resolved / Benign Positive |
+
+One positive synthetic grant record and one negative review record were correlated with the rule. One positive High alert and no negative alert were observed. Exact alert linkage, recovered Defender access, entity review, and persisted closure supported expected security testing.
+
+**Key evidence:** [Distinct alerts](../evidence/phase-03/E03-23-distinct-alert-result.webp) · [Incident link](../evidence/phase-03/E03-30-incident-link-result.webp) · [Closure](../evidence/phase-03/E03-81-closure-result.webp)
+
+**Analyst lesson:** Verify rule identity and workspace, deduplicate alert IDs, and confirm closure separately from the UI.
+
+## Detailed investigation record
+
 **Classification:** Benign Positive — informational, expected activity / security testing. **Status:** Resolved in Defender XDR; Closed in Sentinel. **Severity:** High (unchanged). **Date:** 27 December 2026. **Environment:** authorized personal lab, `sentinel-soc-lab`.
 
 ## Incident summary
